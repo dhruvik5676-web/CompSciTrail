@@ -1,0 +1,68 @@
+
+{% extends 'base.html' %}
+
+{% block title %}All Courses | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h1 class="text-center mb-4">Explore Our Courses</h1>
+
+    <div class="row">
+
+        {% for course in courses %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm">
+
+                {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}"
+                     class="card-img-top"
+                     style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <span class="badge bg-primary">
+                        {{ course.category }}
+                    </span>
+
+                    <h5 class="card-title mt-2">
+                        {{ course.title }}
+                    </h5>
+
+                    <p class="card-text">
+                        {{ course.description|truncatewords:20 }}
+                    </p>
+
+                    <p>
+                        Level: {{ course.get_level_display }}
+                    </p>
+
+                    <h5>₹{{ course.price }}</h5>
+
+                    <a href="{% url 'course_detail' course.slug %}"
+                       class="btn btn-primary">
+                        View Course
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <h4>No courses available yet.</h4>
+            <p>New courses will be added soon.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

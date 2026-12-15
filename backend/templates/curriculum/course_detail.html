@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row">
+
+        <div class="col-md-8">
+
+            <h1>{{ course.title }}</h1>
+
+            <p class="text-muted">
+                Category: {{ course.category }}
+            </p>
+
+            <p>{{ course.description }}</p>
+
+            <p>
+                Instructor: {{ course.instructor.username }}
+            </p>
+
+            <p>
+                Level: {{ course.get_level_display }}
+            </p>
+
+            <h3 class="mt-4">Course Lessons</h3>
+
+            {% for lesson in lessons %}
+
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>
+                        {{ forloop.counter }}. {{ lesson.title }}
+                    </strong>
+
+                    <p class="mb-0">
+                        {{ lesson.duration_minutes }} minutes
+                    </p>
+                </div>
+            </div>
+
+            {% empty %}
+
+            <p>No lessons available yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm p-3">
+
+                <h3>₹{{ course.price }}</h3>
+
+                <p>Start learning with LearnFlow!</p>
+
+                <button class="btn btn-primary" disabled>
+                    Enroll Now (Coming Soon)
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
