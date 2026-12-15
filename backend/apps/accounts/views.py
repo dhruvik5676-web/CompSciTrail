@@ -7,7 +7,6 @@ from django.contrib.auth.decorators import login_required
 
 
 def register(request):
-
     if request.method == 'POST':
 
         username = request.POST.get('username')
@@ -34,14 +33,12 @@ def register(request):
         )
 
         login(request, user)
-
         return redirect('dashboard')
 
     return render(request, 'accounts/register.html')
 
 
 def user_login(request):
-
     if request.method == 'POST':
 
         username = request.POST.get('username')
