@@ -9,6 +9,98 @@
 
     <h1 class="text-center mb-4">Explore Our Courses</h1>
 
+    <!-- Search and Filter Section -->
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body p-4">
+
+            <form method="GET" action="{% url 'course_list' %}">
+
+                <div class="row g-3">
+
+                    <!-- Search -->
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">
+                            Search Course
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search by course name..."
+                               value="{{ search_query }}">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            Category
+                        </label>
+
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+
+                            {% for category in categories %}
+                            <option value="{{ category.id }}"
+                                {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Level -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            Difficulty Level
+                        </label>
+
+                        <select name="level" class="form-select">
+                            <option value="">All Levels</option>
+                            <option value="beginner" {% if selected_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="intermediate" {% if selected_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                            <option value="advanced" {% if selected_level == 'advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            Price
+                        </label>
+
+                        <select name="price" class="form-select">
+                            <option value="">All Prices</option>
+                            <option value="free" {% if selected_price == 'free' %}selected{% endif %}>Free</option>
+                            <option value="paid" {% if selected_price == 'paid' %}selected{% endif %}>Paid</option>
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12 d-flex gap-2">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Search & Filter
+                        </button>
+
+                        <a href="{% url 'course_list' %}"
+                           class="btn btn-outline-secondary">
+                            Reset Filters
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Course Results -->
+    <h4 class="mb-4">Available Courses</h4>
+
     <div class="row">
 
         {% for course in courses %}
@@ -55,9 +147,16 @@
 
         {% empty %}
 
-        <div class="col-12 text-center">
-            <h4>No courses available yet.</h4>
-            <p>New courses will be added soon.</p>
+        <div class="col-12 text-center py-5">
+            <h4>No courses found!</h4>
+            <p class="text-muted">
+                Try changing your search or filter options.
+            </p>
+
+            <a href="{% url 'course_list' %}"
+               class="btn btn-primary">
+                View All Courses
+            </a>
         </div>
 
         {% endfor %}

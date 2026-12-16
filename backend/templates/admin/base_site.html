@@ -1,0 +1,28 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}LearnFlow Administration{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        LearnFlow Administration
+    </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}
+<div style="padding: 10px 20px;">
+    <a href="{% url 'admin_dashboard' %}"
+       style="
+       display: inline-block;
+       background: #2563eb;
+       color: white;
+       padding: 9px 18px;
+       border-radius: 5px;
+       text-decoration: none;
+       font-weight: bold;">
+        ← LearnFlow Admin Dashboard
+    </a>
+</div>
+{% endblock %}
