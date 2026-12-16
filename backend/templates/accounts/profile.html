@@ -1,0 +1,118 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-primary text-white p-4">
+                    <h3 class="mb-0">My Student Profile</h3>
+                    <p class="mb-0">Manage your personal information</p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if user_profile.profile_picture %}
+                        <div class="text-center mb-4">
+                            <img src="{{ user_profile.profile_picture.url }}"
+                                 alt="Profile Picture"
+                                 class="rounded-circle"
+                                 width="120"
+                                 height="120"
+                                 style="object-fit: cover;">
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <h5 class="mb-3">Account Information</h5>
+
+                        {% for field in user_form %}
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                        <hr>
+
+                        <h5 class="mb-3">Personal Information</h5>
+
+                        {% for field in profile_form %}
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endfor %}
+
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                Save Changes
+                            </button>
+
+                            <a href="{% url 'dashboard' %}"
+                               class="btn btn-outline-secondary">
+                                Back to Dashboard
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

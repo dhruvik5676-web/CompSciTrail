@@ -1,0 +1,165 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Course Header -->
+    <div class="mb-4">
+
+        <a href="{% url 'course_learning' course.slug %}"
+           class="btn btn-outline-secondary btn-sm">
+            ← Back to Course
+        </a>
+
+        <h2 class="mt-4">{{ lesson.title }}</h2>
+
+        <p class="text-muted">
+            {{ course.title }}
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Main Lesson Content -->
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <!-- Lesson Overview -->
+                    <h4>Lesson Overview</h4>
+
+                    <p class="text-muted">
+                        {{ lesson.description }}
+                    </p>
+
+                    <hr>
+
+                    <!-- Lesson Video -->
+                    {% if lesson.video_url %}
+
+                        <h5>Lesson Video</h5>
+
+                        <div class="ratio ratio-16x9 mb-4">
+
+                            <iframe
+                                src="{{ lesson.video_url }}"
+                                title="{{ lesson.title }}"
+                                allowfullscreen>
+                            </iframe>
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- Lesson Content -->
+                    <h5>Lesson Content</h5>
+
+                    <div class="mt-3">
+                        {{ lesson.content|linebreaks }}
+                    </div>
+
+                    <hr>
+
+                    <!-- Lesson Completion -->
+                    <h5>Lesson Completion</h5>
+
+                    {% if is_completed %}
+
+                        <div class="alert alert-success">
+                            <strong>Completed!</strong>
+                            You have successfully completed this lesson.
+                        </div>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'mark_lesson_completed' course.slug lesson.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-check-circle"></i>
+                                Mark as Completed
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Course Lessons Sidebar -->
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h5 class="mb-0">
+                        Course Lessons
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% for item in lessons %}
+
+                        <div class="border-bottom py-3">
+
+                            <p class="mb-1 fw-bold">
+                                {{ item.order }}. {{ item.title }}
+                            </p>
+
+                            {% if item.id == lesson.id %}
+
+                                <span class="badge bg-success">
+                                    Current Lesson
+                                </span>
+
+                            {% endif %}
+
+                            <br>
+
+                            <a href="{% url 'lesson_detail' course.slug item.id %}"
+                               class="btn btn-sm btn-outline-primary mt-2">
+
+                                Open Lesson
+
+                            </a>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted">
+                            No lessons available.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

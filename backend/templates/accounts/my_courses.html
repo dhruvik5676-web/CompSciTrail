@@ -1,0 +1,76 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Courses | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2>My Learning</h2>
+        <p class="text-muted">
+            Explore and continue your enrolled courses.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        {% for enrollment in enrollments %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                {% if enrollment.course.thumbnail %}
+                    <img src="{{ enrollment.course.thumbnail.url }}"
+                         class="card-img-top"
+                         style="height: 200px; object-fit: cover;"
+                         alt="{{ enrollment.course.title }}">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        {{ enrollment.course.title }}
+                    </h5>
+
+                    <p class="text-muted">
+                        {{ enrollment.course.description|truncatewords:20 }}
+                    </p>
+
+                    <p>
+                        <strong>Level:</strong>
+                        {{ enrollment.course.level }}
+                    </p>
+
+                    <a href="{% url 'course_learning' enrollment.course.slug %}"
+                        class="btn btn-primary w-100">
+                        Continue Learning
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                You have not enrolled in any courses yet.
+
+                <a href="{% url 'course_list' %}">
+                    Explore Courses
+                </a>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
