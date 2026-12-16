@@ -1,0 +1,175 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Certificate | LearnFlow{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-end mb-3">
+        <button onclick="window.print()"
+                class="btn btn-primary">
+            <i class="bi bi-printer"></i>
+            Print Certificate
+        </button>
+    </div>
+
+    <div class="certificate-wrapper">
+
+        <div class="certificate-border">
+
+            <div class="text-center">
+
+                <h1 class="certificate-brand">
+                    LearnFlow
+                </h1>
+
+                <p class="text-muted">
+                    Online Learning Platform
+                </p>
+
+                <div class="my-4">
+                    <i class="bi bi-award-fill certificate-icon"></i>
+                </div>
+
+                <h2 class="certificate-heading">
+                    CERTIFICATE OF COMPLETION
+                </h2>
+
+                <p class="mt-4">
+                    This certificate is proudly presented to
+                </p>
+
+                <h1 class="student-name">
+                    {{ certificate.student.get_full_name|default:certificate.student.username }}
+                </h1>
+
+                <p>
+                    For successfully completing the course
+                </p>
+
+                <h2 class="course-name">
+                    {{ certificate.course.title }}
+                </h2>
+
+                <p class="mt-4">
+                    Issued on
+                    {{ certificate.issued_at|date:"d F Y" }}
+                </p>
+
+                <div class="mt-5">
+                    <p class="mb-1">
+                        <strong>Certificate ID</strong>
+                    </p>
+
+                    <p>
+                        {{ certificate.certificate_id }}
+                    </p>
+                </div>
+
+                <div class="mt-5">
+                    <p class="signature-line">
+                        LearnFlow
+                    </p>
+
+                    <p class="text-muted">
+                        Authorized Platform
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'certificate_list' %}"
+           class="btn btn-outline-primary">
+            Back to My Certificates
+        </a>
+    </div>
+
+</div>
+
+<style>
+.certificate-wrapper {
+    background: #f8f9fa;
+    padding: 30px;
+}
+
+.certificate-border {
+    background: white;
+    border: 10px double #c49a36;
+    padding: 55px 25px;
+    min-height: 650px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.certificate-brand {
+    color: #0d6efd;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.certificate-icon {
+    font-size: 65px;
+    color: #c49a36;
+}
+
+.certificate-heading {
+    color: #b8860b;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.student-name {
+    color: #212529;
+    font-family: Georgia, serif;
+    border-bottom: 2px solid #c49a36;
+    display: inline-block;
+    padding: 10px 30px;
+}
+
+.course-name {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+.signature-line {
+    font-family: cursive;
+    font-size: 25px;
+    border-bottom: 1px solid #333;
+    display: inline-block;
+    padding: 0 35px 8px;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .certificate-wrapper,
+    .certificate-wrapper * {
+        visibility: visible;
+    }
+
+    .certificate-wrapper {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+        background: white;
+    }
+
+    .certificate-border {
+        min-height: 650px;
+    }
+}
+</style>
+
+{% endblock %}

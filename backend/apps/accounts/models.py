@@ -1,6 +1,7 @@
 
 from django.db import models
 from django.conf import settings
+from apps.curriculum.models import Course
 
 
 class UserProfile(models.Model):
@@ -73,3 +74,27 @@ class LessonProgress(models.Model):
     def __str__(self):
         return f'{self.student.username} - {self.lesson.title}'
 
+
+
+class Wishlist(models.Model):
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='wishlist_items'
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='wishlist_items'
+    )
+
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'course')
+        ordering = ['-added_at']
+
+    def __str__(self):
+        return f"{self.student.username} - {self.course.title}"

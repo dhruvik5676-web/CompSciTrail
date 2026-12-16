@@ -9,21 +9,18 @@
 
     <!-- Welcome Section -->
     <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Welcome back, {{ student.username }}!</h2>
+            <p class="text-muted">
+                Continue your learning journey with LearnFlow.
+            </p>
+        </div>
 
-    <div>
-        <h2>Welcome back, {{ student.username }}!</h2>
-
-        <p class="text-muted">
-            Continue your learning journey with LearnFlow.
-        </p>
+        <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+            <i class="bi bi-person-circle"></i>
+            My Profile
+        </a>
     </div>
-
-    <a href="{% url 'profile' %}" class="btn btn-outline-primary">
-        <i class="bi bi-person-circle"></i>
-        My Profile
-    </a>
-
-</div>
 
     <!-- Dashboard Statistics -->
     <div class="row g-4 mb-5">
@@ -52,7 +49,6 @@
         {% for enrollment in enrollments %}
 
         <div class="col-md-6 col-lg-4">
-
             <div class="card shadow-sm border-0 h-100 p-3">
 
                 <h5>{{ enrollment.course.title }}</h5>
@@ -60,35 +56,32 @@
                 <p class="text-muted">
                     {{ enrollment.course.description|truncatewords:20 }}
                 </p>
+
                 <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <small>Course Progress</small>
+                        <small class="fw-bold">
+                            {{ enrollment.progress }}%
+                        </small>
+                    </div>
 
-    <div class="d-flex justify-content-between">
-        <small>Course Progress</small>
-
-        <small class="fw-bold">
-            {{ enrollment.progress }}%
-        </small>
-    </div>
-
-    <div class="progress">
-        <div class="progress-bar bg-success"
-             role="progressbar"
-             style="width: {{ enrollment.progress }}%;"
-             aria-valuenow="{{ enrollment.progress }}"
-             aria-valuemin="0"
-             aria-valuemax="100">
-        </div>
-    </div>
-
-</div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: {{ enrollment.progress }}%;"
+                             aria-valuenow="{{ enrollment.progress }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
 
                 <a href="{% url 'course_learning' enrollment.course.slug %}"
-                    class="btn btn-primary w-100">
-                     Continue Learning
-                 </a>
+                   class="btn btn-primary w-100">
+                    Continue Learning
+                </a>
 
             </div>
-
         </div>
 
         {% empty %}
@@ -104,6 +97,135 @@
         </div>
 
         {% endfor %}
+
+    </div>
+
+    <!-- Assessment Section -->
+    <h3 class="mt-5 mb-4">My Assessments</h3>
+
+    <div class="row g-4">
+
+        <!-- My Quizzes -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body text-center p-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-clipboard-check text-success"
+                           style="font-size: 40px;"></i>
+                    </div>
+
+                    <h5 class="fw-bold">My Quizzes</h5>
+
+                    <p class="text-muted">
+                        Test your knowledge with available course quizzes.
+                    </p>
+
+                    <a href="{% url 'quiz_list' %}"
+                       class="btn btn-success w-100">
+                        Start Quiz
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz History -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body text-center p-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-journal-check text-primary"
+                           style="font-size: 40px;"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Quiz History</h5>
+
+                    <p class="text-muted">
+                        View your previous quiz attempts, scores and results.
+                    </p>
+
+                    <a href="{% url 'quiz_history' %}"
+                       class="btn btn-primary w-100">
+                        View Quiz History
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- My Certificates -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body text-center p-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-award-fill text-warning"
+                           style="font-size: 40px;"></i>
+                    </div>
+
+                    <h5 class="fw-bold">My Certificates</h5>
+
+                    <p class="text-muted">
+                        View and print your course completion certificates.
+                    </p>
+
+                    <a href="{% url 'certificate_list' %}"
+                       class="btn btn-warning w-100">
+                        View Certificates
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quiz Analytics -->
+    <h3 class="mt-5 mb-4">Quiz Analytics</h3>
+
+    <div class="row g-4">
+
+        <!-- Total Quiz Attempts -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <h6 class="text-muted">Total Quiz Attempts</h6>
+                <h2 class="text-primary">
+                    {{ total_quiz_attempts|default:0 }}
+                </h2>
+            </div>
+        </div>
+
+        <!-- Passed Quizzes -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <h6 class="text-muted">Passed Quizzes</h6>
+                <h2 class="text-success">
+                    {{ passed_quizzes|default:0 }}
+                </h2>
+            </div>
+        </div>
+
+        <!-- Failed Quizzes -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <h6 class="text-muted">Failed Quizzes</h6>
+                <h2 class="text-danger">
+                    {{ failed_quizzes|default:0 }}
+                </h2>
+            </div>
+        </div>
+
+        <!-- Average Quiz Score -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <h6 class="text-muted">Average Quiz Score</h6>
+                <h2 class="text-info">
+                    {{ average_quiz_score|default:0 }}%
+                </h2>
+            </div>
+        </div>
 
     </div>
 

@@ -6,6 +6,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from apps.public_site import views
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -14,6 +15,9 @@ urlpatterns = [
     path('courses/', include('apps.curriculum.urls')),
 
     path('accounts/', include('apps.accounts.urls')),
+    path('manage/', include('apps.web_admin.urls')),
+    path('assessments/', include('apps.assessments.urls')),
+    path('certificates/', include('apps.certificates.urls')),
     
 ]
 

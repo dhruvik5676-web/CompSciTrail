@@ -4,6 +4,7 @@
 {% block title %}{{ course.title }} | LearnFlow{% endblock %}
 
 {% block content %}
+
 {% if messages %}
     {% for message in messages %}
         <div class="alert alert-success">
@@ -16,6 +17,7 @@
 
     <div class="row">
 
+        <!-- Course Details -->
         <div class="col-md-8">
 
             <h1>{{ course.title }}</h1>
@@ -38,26 +40,27 @@
 
             {% for lesson in lessons %}
 
-            <div class="card mb-2">
-                <div class="card-body">
-                    <strong>
-                        {{ forloop.counter }}. {{ lesson.title }}
-                    </strong>
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <strong>
+                            {{ forloop.counter }}. {{ lesson.title }}
+                        </strong>
 
-                    <p class="mb-0">
-                        {{ lesson.duration_minutes }} minutes
-                    </p>
+                        <p class="mb-0">
+                            {{ lesson.duration_minutes }} minutes
+                        </p>
+                    </div>
                 </div>
-            </div>
 
             {% empty %}
 
-            <p>No lessons available yet.</p>
+                <p>No lessons available yet.</p>
 
             {% endfor %}
 
         </div>
 
+        <!-- Enrollment and Wishlist Section -->
         <div class="col-md-4">
 
             <div class="card shadow-sm p-3">
@@ -66,36 +69,240 @@
 
                 <p>Start learning with LearnFlow!</p>
 
-                <button class="btn btn-primary" disabled>
-                    Enroll Now (Coming Soon)
-                </button>
-                <div class="mt-4">
+                {% if request.user.is_authenticated %}
 
-    {% if request.user.is_authenticated %}
+                    <!-- Enroll Button -->
+                    <form method="POST"
+                          action="{% url 'enroll_course' course.slug %}">
 
-        <form method="POST"
-      action="{% url 'enroll_course' course.slug %}">
-    {% csrf_token %}
+                        {% csrf_token %}
 
-    <button type="submit" class="btn btn-primary">
-        Enroll Now
-    </button>
-</form>
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Enroll Now
+                        </button>
 
-    {% else %}
+                    </form>
 
-        <a href="{% url 'login' %}?next={{ request.path }}"
-           class="btn btn-primary btn-lg">
-            Login to Enroll
-        </a>
+                    <!-- Add to Wishlist Button -->
+                    <form method="POST"
+                          action="{% url 'add_to_wishlist' course.id %}"
+                          class="mt-3">
 
-    {% endif %}
+                        {% csrf_token %}
 
-</div>
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+
+                            <i class="bi bi-heart"></i>
+                            Add to Wishlist
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}?next={{ request.path }}"
+                       class="btn btn-primary btn-lg w-100">
+                        Login to Enroll
+                    </a>
+
+                    <a href="{% url 'login' %}?next={{ request.path }}"
+                       class="btn btn-outline-danger w-100 mt-3">
+
+                        <i class="bi bi-heart"></i>
+                        Login to Add Wishlist
+
+                    </a>
+
+                {% endif %}
 
             </div>
 
         </div>
+
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Student Reviews Section -->
+    <div class="mt-4">
+
+        <h3 class="fw-bold mb-3">Student Reviews & Ratings</h3>
+
+        <!-- Average Rating -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <h2 class="text-warning">
+                    {{ average_rating|floatformat:1 }} / 5
+                </h2>
+
+                <div class="text-warning fs-4">
+                    {% for value in "12345" %}
+                        {% if value|add:"0" <= average_rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <p class="text-muted mb-0">
+                    Based on {{ total_reviews }} reviews
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Add or Update Review -->
+        {% if is_enrolled %}
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">
+                        {% if user_review %}
+                            Edit Your Review
+                        {% else %}
+                            Write a Review
+                        {% endif %}
+                    </h5>
+
+                    <form method="POST"
+                          action="{% url 'add_course_review' course.slug %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Select Rating
+                            </label>
+
+                            <select name="rating"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Rating</option>
+
+                                {% for value in "12345" %}
+                                    <option value="{{ value }}"
+                                        {% if user_review and user_review.rating == value|add:"0" %}selected{% endif %}>
+                                        {{ value }} Star{% if value != "1" %}s{% endif %}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Your Review
+                            </label>
+
+                            <textarea name="review"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Write your experience..."
+                                      required>{% if user_review %}{{ user_review.review }}{% endif %}</textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            {% if user_review %}
+                                Update Review
+                            {% else %}
+                                Submit Review
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    {% if user_review %}
+
+                        <form method="POST"
+                              action="{% url 'delete_course_review' course.slug %}"
+                              class="mt-2"
+                              onsubmit="return confirm('Are you sure you want to delete your review?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Delete Review
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        {% elif request.user.is_authenticated %}
+
+            <div class="alert alert-info">
+                Enroll in this course to write a review.
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info">
+                <a href="{% url 'login' %}?next={{ request.path }}">
+                    Login
+                </a>
+                and enroll in this course to write a review.
+            </div>
+
+        {% endif %}
+
+        <!-- All Student Reviews -->
+        <h5 class="fw-bold mb-3">What Students Say</h5>
+
+        {% for review in reviews %}
+
+            <div class="card shadow-sm border-0 mb-3">
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold mb-1">
+                        {{ review.student.username }}
+                    </h6>
+
+                    <div class="text-warning mb-2">
+                        {% for value in "12345" %}
+                            {% if value|add:"0" <= review.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <p>{{ review.review }}</p>
+
+                    <small class="text-muted">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted">
+                No reviews yet. Be the first to review this course!
+            </p>
+
+        {% endfor %}
 
     </div>
 

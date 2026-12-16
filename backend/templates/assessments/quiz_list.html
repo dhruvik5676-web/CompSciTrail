@@ -1,0 +1,38 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Quizzes | LearnFlow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold">My Quizzes</h2>
+    <p>Welcome to the LearnFlow Assessment System.</p>
+
+    {% if quizzes %}
+        <div class="row g-4">
+            {% for quiz in quizzes %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5>{{ quiz.title }}</h5>
+                            <p>{{ quiz.description }}</p>
+                            <p>Course: {{ quiz.course.title }}</p>
+                            <p>Duration: {{ quiz.duration_minutes }} minutes</p>
+                            <p>Passing mark: {{ quiz.pass_mark }}%</p>
+
+                            <a href="{% url 'start_quiz' quiz.id %}"
+                               class="btn btn-primary w-100">
+                                Start Quiz
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No quizzes available. Please enroll in a course.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

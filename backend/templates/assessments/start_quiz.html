@@ -1,0 +1,127 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} | LearnFlow{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="alert alert-warning fw-bold">
+    Time Remaining:
+    <span id="quiz-timer">Loading...</span>
+</div>
+            <p class="text-muted">{{ quiz.description }}</p>
+            <div class="d-flex gap-4">
+                <span><strong>Course:</strong> {{ quiz.course.title }}</span>
+                <span><strong>Duration:</strong> {{ quiz.duration_minutes }} minutes</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST">
+     {% csrf_token %}
+     <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
+        {% for question in questions %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">
+                        Question {{ forloop.counter }}:
+                        {{ question.question_text }}
+                    </h5>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="question_{{ question.id }}"
+                               value="A"
+                               id="q{{ question.id }}A"
+                               required>
+                        <label class="form-check-label" for="q{{ question.id }}A">
+                            A. {{ question.option_a }}
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="question_{{ question.id }}"
+                               value="B"
+                               id="q{{ question.id }}B">
+                        <label class="form-check-label" for="q{{ question.id }}B">
+                            B. {{ question.option_b }}
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="question_{{ question.id }}"
+                               value="C"
+                               id="q{{ question.id }}C">
+                        <label class="form-check-label" for="q{{ question.id }}C">
+                            C. {{ question.option_c }}
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="question_{{ question.id }}"
+                               value="D"
+                               id="q{{ question.id }}D">
+                        <label class="form-check-label" for="q{{ question.id }}D">
+                            D. {{ question.option_d }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-success btn-lg w-100">
+            Submit Quiz
+        </button>
+    </form>
+    
+
+</div>
+
+
+<script>
+    let remainingSeconds = Number("{{ remaining_seconds }}");
+
+    const timerDisplay = document.getElementById("quiz-timer");
+    const quizForm = document.querySelector("form");
+
+    function updateTimer() {
+
+        if (remainingSeconds <= 0) {
+            timerDisplay.textContent = "Time Over!";
+
+            // Allow unanswered questions to be submitted.
+            quizForm.querySelectorAll("[required]").forEach(input => {
+                input.required = false;
+            });
+
+            quizForm.requestSubmit();
+            clearInterval(timerInterval);
+            return;
+        }
+
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        timerDisplay.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        remainingSeconds--;
+    }
+
+    updateTimer();
+
+    const timerInterval = setInterval(updateTimer, 1000);
+</script>
+
+{% endblock %}

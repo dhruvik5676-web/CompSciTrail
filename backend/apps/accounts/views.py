@@ -11,7 +11,8 @@ from .forms import UserUpdateForm, ProfileUpdateForm
 from .models import UserProfile
 from apps.curriculum.models import Lesson
 from django.utils import timezone
-
+from apps.assessments.models import QuizAttempt
+from .models import Wishlist
 
 
 def register(request):
@@ -224,8 +225,10 @@ def my_courses(request):
         'accounts/my_courses.html',
         context
     )
+
 @login_required
 def course_learning(request, course_slug):
+
     enrollment = get_object_or_404(
         Enrollment,
         student=request.user,
@@ -239,15 +242,36 @@ def course_learning(request, course_slug):
         is_published=True
     ).order_by('order')
 
+    completed_lesson_ids = LessonProgress.objects.filter(
+        student=request.user,
+        lesson__course=course,
+        is_completed=True
+    ).values_list('lesson_id', flat=True)
+
+    total_lessons = lessons.count()
+    completed_count = len(completed_lesson_ids)
+
+    progress_percentage = (
+        round((completed_count / total_lessons) * 100)
+        if total_lessons > 0 else 0
+    )
+
+    context = {
+        'course': course,
+        'lessons': lessons,
+        'enrollment': enrollment,
+        'completed_lesson_ids': completed_lesson_ids,
+        'total_lessons': total_lessons,
+        'completed_count': completed_count,
+        'progress_percentage': progress_percentage,
+    }
+
     return render(
         request,
         'accounts/course_learning.html',
-        {
-            'course': course,
-            'lessons': lessons,
-            'enrollment': enrollment,
-        }
+        context
     )
+
 @login_required
 def lesson_detail(request, course_slug, lesson_id):
 
@@ -289,6 +313,7 @@ def lesson_detail(request, course_slug, lesson_id):
         'accounts/lesson_detail.html',
         context
     )
+
 @login_required
 def mark_lesson_completed(request, course_slug, lesson_id):
 
@@ -322,6 +347,39 @@ def mark_lesson_completed(request, course_slug, lesson_id):
     progress.completed_at = timezone.now()
     progress.save()
 
+    # Check whether all published lessons are completed
+    total_lessons = Lesson.objects.filter(
+        course=enrollment.course,
+        is_published=True
+    ).count()
+
+    completed_lessons = LessonProgress.objects.filter(
+        student=request.user,
+        lesson__course=enrollment.course,
+        lesson__is_published=True,
+        is_completed=True
+    ).count()
+
+    # Generate certificate after course completion
+    if total_lessons > 0 and completed_lessons >= total_lessons:
+
+        from apps.certificates.models import Certificate
+        import uuid
+
+        certificate, created = Certificate.objects.get_or_create(
+            student=request.user,
+            course=enrollment.course,
+            defaults={
+                'certificate_id': f"LF-{uuid.uuid4().hex[:12].upper()}"
+            }
+        )
+
+        if created:
+            messages.success(
+                request,
+                'Congratulations! Your course completion certificate has been generated!'
+            )
+
     messages.success(
         request,
         'Lesson marked as completed successfully!'
@@ -332,3 +390,155 @@ def mark_lesson_completed(request, course_slug, lesson_id):
         course_slug=course_slug,
         lesson_id=lesson_id
     )
+
+@login_required
+def dashboard(request):
+
+    student = request.user
+
+    # Get active enrollments
+    enrollments = Enrollment.objects.filter(
+        student=student,
+        is_active=True
+    ).select_related('course')
+
+    total_courses = enrollments.count()
+
+    # Calculate completed lessons
+    completed_lessons = LessonProgress.objects.filter(
+        student=student,
+        is_completed=True
+    ).count()
+
+    # Calculate course progress
+    for enrollment in enrollments:
+
+        total_lessons = enrollment.course.lessons.filter(
+            is_published=True
+        ).count()
+
+        completed = LessonProgress.objects.filter(
+            student=student,
+            lesson__course=enrollment.course,
+            lesson__is_published=True,
+            is_completed=True
+        ).count()
+
+        enrollment.progress = (
+            round((completed / total_lessons) * 100)
+            if total_lessons > 0 else 0
+        )
+
+    # Get completed quiz attempts
+    completed_attempts = QuizAttempt.objects.filter(
+        student=student,
+        submitted_at__isnull=False
+    )
+
+    total_quiz_attempts = completed_attempts.count()
+
+    passed_quizzes = completed_attempts.filter(
+        is_passed=True
+    ).count()
+
+    failed_quizzes = total_quiz_attempts - passed_quizzes
+
+    # Calculate average quiz percentage
+    valid_attempts = [
+        attempt for attempt in completed_attempts
+        if attempt.total_questions > 0
+    ]
+
+    average_quiz_score = (
+        round(
+            sum(
+                (attempt.score / attempt.total_questions) * 100
+                for attempt in valid_attempts
+            ) / len(valid_attempts),
+            2
+        )
+        if valid_attempts else 0
+    )
+
+    # Dashboard context
+    context = {
+        'student': student,
+        'total_courses': total_courses,
+        'completed_lessons': completed_lessons,
+        'enrollments': enrollments,
+
+        'total_quiz_attempts': total_quiz_attempts,
+        'passed_quizzes': passed_quizzes,
+        'failed_quizzes': failed_quizzes,
+        'average_quiz_score': average_quiz_score,
+    }
+
+    return render(
+        request,
+        'accounts/dashboard.html',
+        context
+    )
+    return render(request, 'accounts/dashboard.html', context
+    )
+
+@login_required
+def add_to_wishlist(request, course_id):
+
+    if request.method != 'POST':
+        return redirect('course_list')
+
+    course = get_object_or_404(
+        Course,
+        id=course_id,
+        is_published=True
+    )
+
+    wishlist_item, created = Wishlist.objects.get_or_create(
+        student=request.user,
+        course=course
+    )
+
+    if created:
+        messages.success(request, 'Course added to your wishlist!')
+    else:
+        messages.info(request, 'This course is already in your wishlist.')
+
+    return redirect(request.META.get('HTTP_REFERER', 'course_list'))
+
+
+@login_required
+def wishlist(request):
+
+    wishlist_items = Wishlist.objects.filter(
+        student=request.user
+    ).select_related(
+        'course',
+        'course__category',
+        'course__instructor'
+    )
+
+    return render(
+        request,
+        'accounts/wishlist.html',
+        {'wishlist_items': wishlist_items}
+    )
+
+
+@login_required
+def remove_from_wishlist(request, course_id):
+
+    if request.method != 'POST':
+        return redirect('wishlist')
+
+    wishlist_item = get_object_or_404(
+        Wishlist,
+        student=request.user,
+        course_id=course_id
+    )
+
+    wishlist_item.delete()
+
+    messages.success(request, 'Course removed from your wishlist!')
+
+    return redirect('wishlist')
+
