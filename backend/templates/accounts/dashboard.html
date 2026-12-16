@@ -1,40 +1,109 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Dashboard | LearnFlow{% endblock %}
+{% block title %}Student Dashboard | LearnFlow{% endblock %}
 
 {% block content %}
 
 <div class="container py-5">
 
-    <div class="card shadow-sm p-4">
+    <!-- Welcome Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <h1>Welcome to LearnFlow!</h1>
+    <div>
+        <h2>Welcome back, {{ student.username }}!</h2>
 
-        <p class="lead">
-            Hello, {{ request.user.username }}.
+        <p class="text-muted">
+            Continue your learning journey with LearnFlow.
         </p>
+    </div>
 
-        <p>
-            You are successfully logged in.
-            Start exploring courses and learning new skills.
-        </p>
+    <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+        <i class="bi bi-person-circle"></i>
+        My Profile
+    </a>
 
-        <div class="mt-3">
-            <a href="{% url 'course_list' %}"
-               class="btn btn-primary">
-                Explore Courses
-            </a>
+</div>
 
-            <form method="POST"
-                  action="{% url 'logout' %}"
-                  class="d-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-danger">
-                    Logout
-                </button>
-            </form>
+    <!-- Dashboard Statistics -->
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-4">
+                <h5>Total Enrolled Courses</h5>
+                <h2 class="text-primary">{{ total_courses }}</h2>
+            </div>
         </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-4">
+                <h5>Completed Lessons</h5>
+                <h2 class="text-success">{{ completed_lessons }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- My Courses -->
+    <h3 class="mb-4">My Courses</h3>
+
+    <div class="row g-4">
+
+        {% for enrollment in enrollments %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card shadow-sm border-0 h-100 p-3">
+
+                <h5>{{ enrollment.course.title }}</h5>
+
+                <p class="text-muted">
+                    {{ enrollment.course.description|truncatewords:20 }}
+                </p>
+                <div class="mb-3">
+
+    <div class="d-flex justify-content-between">
+        <small>Course Progress</small>
+
+        <small class="fw-bold">
+            {{ enrollment.progress }}%
+        </small>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar bg-success"
+             role="progressbar"
+             style="width: {{ enrollment.progress }}%;"
+             aria-valuenow="{{ enrollment.progress }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+        </div>
+    </div>
+
+</div>
+
+                <a href="{% url 'course_learning' enrollment.course.slug %}"
+                    class="btn btn-primary w-100">
+                     Continue Learning
+                 </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="alert alert-info">
+                You have not enrolled in any courses yet.
+
+                <a href="{% url 'course_list' %}">
+                    Explore Courses
+                </a>
+            </div>
+        </div>
+
+        {% endfor %}
 
     </div>
 

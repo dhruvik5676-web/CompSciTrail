@@ -4,6 +4,13 @@
 {% block title %}{{ course.title }} | LearnFlow{% endblock %}
 
 {% block content %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
 
 <div class="container py-5">
 
@@ -62,6 +69,29 @@
                 <button class="btn btn-primary" disabled>
                     Enroll Now (Coming Soon)
                 </button>
+                <div class="mt-4">
+
+    {% if request.user.is_authenticated %}
+
+        <form method="POST"
+      action="{% url 'enroll_course' course.slug %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-primary">
+        Enroll Now
+    </button>
+</form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}?next={{ request.path }}"
+           class="btn btn-primary btn-lg">
+            Login to Enroll
+        </a>
+
+    {% endif %}
+
+</div>
 
             </div>
 

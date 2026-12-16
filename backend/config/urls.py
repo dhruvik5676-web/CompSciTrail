@@ -14,6 +14,7 @@ urlpatterns = [
     path('courses/', include('apps.curriculum.urls')),
 
     path('accounts/', include('apps.accounts.urls')),
+    
 ]
 
 if settings.DEBUG:
