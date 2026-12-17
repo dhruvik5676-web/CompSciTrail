@@ -9,7 +9,6 @@
 
     <!-- Course Header -->
     <div class="mb-4">
-
         <a href="{% url 'course_learning' course.slug %}"
            class="btn btn-outline-secondary btn-sm">
             ← Back to Course
@@ -17,24 +16,18 @@
 
         <h2 class="mt-4">{{ lesson.title }}</h2>
 
-        <p class="text-muted">
-            {{ course.title }}
-        </p>
-
+        <p class="text-muted">{{ course.title }}</p>
     </div>
 
     <div class="row g-4">
 
         <!-- Main Lesson Content -->
         <div class="col-lg-8">
-
             <div class="card shadow-sm border-0">
-
                 <div class="card-body p-4">
 
                     <!-- Lesson Overview -->
                     <h4>Lesson Overview</h4>
-
                     <p class="text-muted">
                         {{ lesson.description }}
                     </p>
@@ -43,11 +36,9 @@
 
                     <!-- Lesson Video -->
                     {% if lesson.video_url %}
-
                         <h5>Lesson Video</h5>
 
                         <div class="ratio ratio-16x9 mb-4">
-
                             <a
                                 id="youtubeVideoLink"
                                 href="#"
@@ -56,7 +47,6 @@
                                 class="youtube-thumbnail-link"
                                 data-video-url="{{ lesson.video_url }}"
                             >
-
                                 <img
                                     id="youtubeThumbnail"
                                     src=""
@@ -67,11 +57,8 @@
                                 <div class="youtube-play-button">
                                     ▶
                                 </div>
-
                             </a>
-
                         </div>
-
                     {% endif %}
 
                     <!-- Lesson Content -->
@@ -83,58 +70,59 @@
 
                     <hr>
 
+                    <!-- Automatic Lesson Tags -->
+                    <div class="mt-4 mb-4">
+                        <h5 class="fw-bold">Related Topics</h5>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for tag in lesson.tags.all %}
+                                <span class="badge bg-primary px-3 py-2">
+                                    #{{ tag.name }}
+                                </span>
+                            {% empty %}
+                                <span class="text-muted">
+                                    No related topics available.
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr>
+
                     <!-- Lesson Completion -->
                     <h5>Lesson Completion</h5>
 
                     {% if is_completed %}
-
                         <div class="alert alert-success">
                             <strong>Completed!</strong>
                             You have successfully completed this lesson.
                         </div>
-
                     {% else %}
-
                         <form method="POST"
                               action="{% url 'mark_lesson_completed' course.slug lesson.id %}">
-
                             {% csrf_token %}
 
-                            <button type="submit"
-                                    class="btn btn-success">
-
+                            <button type="submit" class="btn btn-success">
                                 <i class="bi bi-check-circle"></i>
                                 Mark as Completed
-
                             </button>
-
                         </form>
-
                     {% endif %}
 
                 </div>
-
             </div>
-
         </div>
 
         <!-- Course Lessons Sidebar -->
         <div class="col-lg-4">
-
             <div class="card shadow-sm border-0">
 
                 <div class="card-header bg-primary text-white">
-
-                    <h5 class="mb-0">
-                        Course Lessons
-                    </h5>
-
+                    <h5 class="mb-0">Course Lessons</h5>
                 </div>
 
                 <div class="card-body">
-
                     {% for item in lessons %}
-
                         <div class="border-bottom py-3">
 
                             <p class="mb-1 fw-bold">
@@ -142,45 +130,34 @@
                             </p>
 
                             {% if item.id == lesson.id %}
-
                                 <span class="badge bg-success">
                                     Current Lesson
                                 </span>
-
                             {% endif %}
 
                             <br>
 
                             <a href="{% url 'lesson_detail' course.slug item.id %}"
                                class="btn btn-sm btn-outline-primary mt-2">
-
                                 Open Lesson
-
                             </a>
 
                         </div>
-
                     {% empty %}
-
                         <p class="text-muted">
                             No lessons available.
                         </p>
-
                     {% endfor %}
-
                 </div>
 
             </div>
-
         </div>
 
     </div>
-
 </div>
 
 <!-- YouTube Thumbnail Styling -->
 <style>
-
     .youtube-thumbnail-link {
         position: absolute;
         inset: 0;
@@ -224,12 +201,10 @@
     .youtube-thumbnail-link:hover .youtube-play-button {
         background: #cc0000;
     }
-
 </style>
 
 <!-- YouTube Thumbnail Script -->
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const videoLink = document.getElementById("youtubeVideoLink");
@@ -242,9 +217,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const videoUrl = videoLink.dataset.videoUrl;
 
     try {
-
         const url = new URL(videoUrl);
-
         let videoId = "";
 
         if (url.hostname === "youtu.be" ||
@@ -252,25 +225,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
             videoId = url.pathname.split("/")[1];
 
-        }
-        else if (url.pathname.includes("/embed/")) {
+        } else if (url.pathname.includes("/embed/")) {
 
             videoId = url.pathname.split("/embed/")[1].split("/")[0];
 
-        }
-        else if (url.pathname.includes("/shorts/")) {
+        } else if (url.pathname.includes("/shorts/")) {
 
             videoId = url.pathname.split("/shorts/")[1].split("/")[0];
 
-        }
-        else {
+        } else {
 
             videoId = url.searchParams.get("v");
 
         }
 
         if (videoId) {
-
             videoId = videoId.split("?")[0].split("&")[0];
 
             thumbnail.src =
@@ -281,23 +250,16 @@ document.addEventListener("DOMContentLoaded", function () {
             videoLink.href =
                 "https://www.youtube.com/watch?v=" + videoId;
 
-        }
-        else {
-
+        } else {
             videoLink.style.display = "none";
-
         }
 
-    }
-    catch (error) {
-
+    } catch (error) {
         console.error("Invalid YouTube URL:", error);
         videoLink.style.display = "none";
-
     }
 
 });
-
 </script>
 
 {% endblock %}
