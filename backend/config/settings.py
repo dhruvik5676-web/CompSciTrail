@@ -3,15 +3,24 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Base directory
+# ==================================================
+# BASE DIRECTORY
+# ==================================================
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables
+# LOAD ENVIRONMENT VARIABLES
 load_dotenv(BASE_DIR / '.env')
 
 
-# SECURITY SETTINGS
-SECRET_KEY = 'django-insecure-w$t(ibyysan=ux7j4f+d^qtywsp(=sk^q35)++3r^i4ccf'
+# ==================================================
+# SECURITY SETTINGS - LOCAL DEVELOPMENT
+# ==================================================
+
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+
+if not SECRET_KEY:
+    raise ValueError("DJANGO_SECRET_KEY is missing from your .env file")
 
 DEBUG = True
 
@@ -20,7 +29,16 @@ ALLOWED_HOSTS = [
     'localhost',
 ]
 
+# LOCAL HTTP SETTINGS
+SECURE_SSL_REDIRECT = False
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False
+
+
+# ==================================================
 # APPLICATIONS
+# ==================================================
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -29,9 +47,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    
-
+    # REST FRAMEWORK
     'rest_framework',
+    'rest_framework.authtoken',
+
+    # PROJECT APPS
     'apps.public_site',
     'apps.curriculum',
     'apps.accounts',
@@ -41,7 +61,10 @@ INSTALLED_APPS = [
 ]
 
 
+# ==================================================
 # MIDDLEWARE
+# ==================================================
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -53,11 +76,17 @@ MIDDLEWARE = [
 ]
 
 
+# ==================================================
 # URL CONFIGURATION
+# ==================================================
+
 ROOT_URLCONF = 'config.urls'
 
 
+# ==================================================
 # TEMPLATE CONFIGURATION
+# ==================================================
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -80,24 +109,29 @@ TEMPLATES = [
 ]
 
 
-# WSGI
+# ==================================================
+# WSGI CONFIGURATION
+# ==================================================
+
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# DATABASE CONFIGURATION
+# ==================================================
+# DATABASE CONFIGURATION - SQLITE
+# ==================================================
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
 
+# ==================================================
 # PASSWORD VALIDATION
+# ==================================================
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -114,7 +148,10 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# ==================================================
 # INTERNATIONALIZATION
+# ==================================================
+
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
@@ -124,7 +161,10 @@ USE_I18N = True
 USE_TZ = True
 
 
+# ==================================================
 # STATIC FILES
+# ==================================================
+
 STATIC_URL = 'static/'
 
 STATICFILES_DIRS = [
@@ -132,15 +172,24 @@ STATICFILES_DIRS = [
 ]
 
 
+# ==================================================
 # MEDIA FILES
+# ==================================================
+
 MEDIA_URL = 'media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
+# ==================================================
 # EMAIL CONFIGURATION
+# ==================================================
+
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
+# ==================================================
 # DEFAULT PRIMARY KEY
+# ==================================================
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
