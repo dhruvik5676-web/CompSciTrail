@@ -1,167 +1,1096 @@
 
 {% extends 'base.html' %}
 
-{% block title %}All Courses | LearnFlow{% endblock %}
+{% block title %}Explore Courses | CompSciTrail{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<style>
 
-    <h1 class="text-center mb-4">Explore Our Courses</h1>
+/* =================================
+   PREMIUM CompSciTrail THEME
+================================= */
 
-    <!-- Search and Filter Section -->
-    <div class="card shadow-sm border-0 mb-5">
-        <div class="card-body p-4">
+.courses-page {
+    --navy: #15162e;
+    --navy-light: #252644;
+    --purple: #7661d8;
+    --purple-light: #eeeaff;
+    --gold: #d6ad62;
+    --gold-light: #fbf2df;
+    --ivory: #faf9f6;
+    --muted: #818398;
+    --text: #252640;
+
+    background: var(--ivory);
+    min-height: 100vh;
+    padding-bottom: 80px;
+    color: var(--text);
+}
+
+.courses-container {
+    max-width: 1320px;
+}
+
+/* HERO */
+
+.premium-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #15162e, #302858 65%, #514078);
+    padding: 75px 20px 85px;
+    color: white;
+    text-align: center;
+}
+
+.premium-hero::before {
+    content: "";
+    position: absolute;
+    width: 330px;
+    height: 330px;
+    border: 1px solid rgba(214,173,98,.25);
+    border-radius: 50%;
+    top: -180px;
+    left: -80px;
+}
+
+.premium-hero::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border: 1px solid rgba(214,173,98,.2);
+    border-radius: 50%;
+    bottom: -260px;
+    right: -80px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-label {
+    display: inline-block;
+    color: #e6c987;
+    border: 1px solid rgba(230,201,135,.4);
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.premium-hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+}
+
+.premium-hero h1 span {
+    color: #e6c987;
+}
+
+.premium-hero p {
+    color: #d4d2e4;
+    max-width: 650px;
+    margin: auto;
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+/* MAIN CONTENT */
+
+.course-main {
+    padding-top: 48px;
+}
+
+/* FILTER PANEL */
+
+.premium-filter {
+    background: #ffffff;
+    border: 1px solid #ece9e1;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 48px;
+    box-shadow: 0 12px 40px rgba(32, 30, 59, .06);
+}
+
+.filter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.filter-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0;
+}
+
+.filter-title i {
+    color: var(--purple);
+    margin-right: 8px;
+}
+
+.filter-tagline {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.premium-label {
+    color: #44445e;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.premium-filter .form-control,
+.premium-filter .form-select {
+    height: 48px;
+    border: 1px solid #e6e4ed;
+    border-radius: 10px;
+    background-color: #fcfcfe;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.premium-filter .form-control:focus,
+.premium-filter .form-select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(118,97,216,.12);
+}
+
+.premium-search {
+    position: relative;
+}
+
+.premium-search i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--purple);
+    font-size: 17px;
+}
+
+.premium-search input {
+    padding-left: 43px;
+}
+
+.premium-search input::placeholder {
+    color: #a5a4b3;
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.premium-search-btn {
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 25px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.premium-search-btn:hover {
+    background: var(--purple);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.premium-reset-btn {
+    border: 1px solid #dedbe9;
+    background: white;
+    color: #55536d;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-weight: 600;
+}
+
+.premium-reset-btn:hover {
+    background: var(--gold-light);
+    color: var(--navy);
+    border-color: var(--gold);
+}
+
+/* COURSE HEADING */
+
+.course-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.course-section-header h2 {
+    color: var(--navy);
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.course-section-header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.section-line {
+    width: 55px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+/* COURSE CARDS */
+
+.premium-course-card {
+    height: 100%;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #eae7e0;
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(30, 29, 55, .05);
+    transition: all .35s ease;
+}
+
+.premium-course-card:hover {
+    transform: translateY(-9px);
+    box-shadow: 0 18px 38px rgba(40, 35, 80, .13);
+    border-color: #d9c8a2;
+}
+
+.premium-image-wrapper {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #eeeaff, #e5e2f5);
+}
+
+.premium-course-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
+}
+
+.premium-course-card:hover .premium-course-image {
+    transform: scale(1.08);
+}
+
+.premium-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+    color: var(--purple);
+}
+
+.course-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(21,22,46,.25), transparent 55%);
+    pointer-events: none;
+}
+
+.premium-card-body {
+    padding: 23px;
+}
+
+.premium-category {
+    display: inline-block;
+    color: #6653bd;
+    background: #f0edff;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 20px;
+    letter-spacing: .3px;
+    margin-bottom: 14px;
+}
+
+.premium-course-title {
+    color: var(--navy);
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 800;
+    margin-bottom: 11px;
+}
+
+.premium-description {
+    color: #818398;
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 70px;
+    margin-bottom: 20px;
+}
+
+.premium-course-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #f0edf3;
+    padding-bottom: 17px;
+    margin-bottom: 17px;
+}
+
+.premium-level {
+    color: #237a58;
+    background: #e9f6ee;
+    border-radius: 20px;
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.premium-price {
+    font-size: 22px;
+    color: var(--navy);
+    font-weight: 800;
+}
+
+.premium-price.free {
+    color: #18875c;
+    font-size: 17px;
+}
+
+.premium-view-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    background: var(--navy);
+    font-size: 13px;
+    font-weight: 750;
+    transition: .3s;
+}
+
+.premium-view-btn:hover {
+    background: var(--purple);
+    color: white;
+}
+
+.premium-view-btn i {
+    transition: transform .3s;
+}
+
+.premium-view-btn:hover i {
+    transform: translateX(5px);
+}
+
+/* EMPTY RESULTS */
+
+.premium-empty {
+    background: white;
+    border: 1px solid #ece9e1;
+    border-radius: 20px;
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.premium-empty-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: var(--purple-light);
+    color: var(--purple);
+    font-size: 38px;
+}
+
+.premium-empty h3 {
+    color: var(--navy);
+    font-weight: 800;
+}
+
+.premium-empty p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 12px 0 22px;
+}
+
+/* PREMIUM PAGINATION */
+
+.course-pagination-wrapper {
+    margin-top: 45px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #ece9e1;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 8px 25px rgba(30,29,55,.05);
+}
+
+.pagination-info {
+    color: #818398;
+    font-size: 14px;
+}
+
+.pagination-info strong {
+    color: #191a35;
+}
+
+.premium-pagination {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.premium-pagination .page-link {
+    border: 1px solid #e5e1ef;
+    border-radius: 9px !important;
+    color: #302858;
+    background: #faf9ff;
+    padding: 10px 15px;
+    font-weight: 700;
+    transition: all .3s ease;
+}
+
+.premium-pagination .page-link:hover {
+    background: #eeeaff;
+    color: #7661d8;
+    border-color: #7661d8;
+    transform: translateY(-2px);
+}
+
+.premium-pagination .page-item.active .page-link {
+    background: #302858;
+    border-color: #302858;
+    color: #ffffff;
+}
+
+.premium-pagination .page-item.disabled .page-link {
+    background: #f4f3f7;
+    color: #aaa8b5;
+    border-color: #eae8ef;
+}
+
+/* BOTTOM BANNER */
+
+.learning-banner {
+    margin-top: 55px;
+    padding: 30px;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #252644, #45346b);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.learning-banner h4 {
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.learning-banner p {
+    color: #d2d0e3;
+    margin: 0;
+    font-size: 13px;
+}
+
+.learning-banner-icon {
+    color: #e6c987;
+    font-size: 42px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+
+    .premium-hero {
+        padding: 55px 18px;
+    }
+
+    .premium-hero h1 {
+        font-size: 32px;
+    }
+
+    .premium-filter {
+        padding: 21px;
+    }
+
+    .filter-top {
+        align-items: flex-start;
+    }
+
+    .course-section-header h2 {
+        font-size: 24px;
+    }
+
+    .premium-image-wrapper {
+        height: 195px;
+    }
+
+    .premium-description {
+        min-height: auto;
+    }
+
+    .learning-banner {
+        padding: 23px;
+    }
+
+    .course-pagination-wrapper {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .premium-pagination {
+        justify-content: center;
+    }
+}
+
+</style>
+
+
+<div class="courses-page">
+
+    <!-- PREMIUM HERO -->
+
+    <section class="premium-hero">
+
+        <div class="container hero-content">
+
+            <span class="hero-label">
+                CompSciTrail ACADEMY
+            </span>
+
+            <h1>
+                Unlock Your <span>Potential.</span>
+                <br>
+                Learn Without Limits.
+            </h1>
+
+            <p>
+                Discover expertly designed courses, develop valuable skills,
+                and take the next step towards your future.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <div class="container courses-container course-main">
+
+        <!-- FILTER PANEL -->
+
+        <div class="premium-filter">
+
+            <div class="filter-top">
+
+                <div>
+
+                    <h3 class="filter-title">
+                        <i class="bi bi-stars"></i>
+                        Discover Your Next Course
+                    </h3>
+
+                    <p class="filter-tagline">
+                        Personalize your learning experience.
+                    </p>
+
+                </div>
+
+                <i class="bi bi-mortarboard-fill"
+                   style="font-size:35px;color:#d6ad62;">
+                </i>
+
+            </div>
+
 
             <form method="GET" action="{% url 'course_list' %}">
 
-                <div class="row g-3">
+                <div class="row g-4">
 
-                    <!-- Search -->
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold">
-                            Search Course
+                    <!-- SORT -->
+
+                    <div class="col-md-4">
+
+                        <label for="sort" class="premium-label">
+                            Sort Courses
                         </label>
 
-                        <input type="text"
-                               name="search"
-                               class="form-control"
-                               placeholder="Search by course name..."
-                               value="{{ search_query }}">
+                        <select name="sort" id="sort" class="form-select">
+
+                            <option value="newest"
+                                {% if selected_sort == 'newest' %}selected{% endif %}>
+                                Newest First
+                            </option>
+
+                            <option value="oldest"
+                                {% if selected_sort == 'oldest' %}selected{% endif %}>
+                                Oldest First
+                            </option>
+
+                            <option value="price_low"
+                                {% if selected_sort == 'price_low' %}selected{% endif %}>
+                                Price: Low to High
+                            </option>
+
+                            <option value="price_high"
+                                {% if selected_sort == 'price_high' %}selected{% endif %}>
+                                Price: High to Low
+                            </option>
+
+                            <option value="name"
+                                {% if selected_sort == 'name' %}selected{% endif %}>
+                                Name: A-Z
+                            </option>
+
+                        </select>
+
                     </div>
 
-                    <!-- Category -->
+
+                    <!-- SEARCH -->
+
+                    <div class="col-md-8">
+
+                        <label class="premium-label">
+                            Search Courses
+                        </label>
+
+                        <div class="premium-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   name="search"
+                                   class="form-control"
+                                   placeholder="What would you like to learn today?"
+                                   value="{{ search_query }}">
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
                     <div class="col-md-4">
-                        <label class="form-label fw-bold">
-                            Category
+
+                        <label class="premium-label">
+                            Course Category
                         </label>
 
                         <select name="category" class="form-select">
+
                             <option value="">All Categories</option>
 
                             {% for category in categories %}
+
                             <option value="{{ category.id }}"
                                 {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
                                 {{ category.name }}
                             </option>
+
                             {% endfor %}
 
                         </select>
+
                     </div>
 
-                    <!-- Level -->
+
+                    <!-- LEVEL -->
+
                     <div class="col-md-4">
-                        <label class="form-label fw-bold">
+
+                        <label class="premium-label">
                             Difficulty Level
                         </label>
 
                         <select name="level" class="form-select">
+
                             <option value="">All Levels</option>
-                            <option value="beginner" {% if selected_level == 'beginner' %}selected{% endif %}>Beginner</option>
-                            <option value="intermediate" {% if selected_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
-                            <option value="advanced" {% if selected_level == 'advanced' %}selected{% endif %}>Advanced</option>
+
+                            <option value="beginner"
+                                {% if selected_level == 'beginner' %}selected{% endif %}>
+                                Beginner
+                            </option>
+
+                            <option value="intermediate"
+                                {% if selected_level == 'intermediate' %}selected{% endif %}>
+                                Intermediate
+                            </option>
+
+                            <option value="advanced"
+                                {% if selected_level == 'advanced' %}selected{% endif %}>
+                                Advanced
+                            </option>
+
                         </select>
+
                     </div>
 
-                    <!-- Price -->
+
+                    <!-- PRICE -->
+
                     <div class="col-md-4">
-                        <label class="form-label fw-bold">
-                            Price
+
+                        <label class="premium-label">
+                            Course Price
                         </label>
 
                         <select name="price" class="form-select">
+
                             <option value="">All Prices</option>
-                            <option value="free" {% if selected_price == 'free' %}selected{% endif %}>Free</option>
-                            <option value="paid" {% if selected_price == 'paid' %}selected{% endif %}>Paid</option>
+
+                            <option value="free"
+                                {% if selected_price == 'free' %}selected{% endif %}>
+                                Free Courses
+                            </option>
+
+                            <option value="paid"
+                                {% if selected_price == 'paid' %}selected{% endif %}>
+                                Paid Courses
+                            </option>
+
                         </select>
-                    </div>
-
-                    <!-- Buttons -->
-                    <div class="col-12 d-flex gap-2">
-
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search"></i>
-                            Search & Filter
-                        </button>
-
-                        <a href="{% url 'course_list' %}"
-                           class="btn btn-outline-secondary">
-                            Reset Filters
-                        </a>
 
                     </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="filter-actions">
+
+                    <button type="submit" class="btn premium-search-btn">
+
+                        <i class="bi bi-search me-2"></i>
+                        Find Courses
+
+                    </button>
+
+                    <a href="{% url 'course_list' %}"
+                       class="btn premium-reset-btn">
+
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>
+                        Clear Filters
+
+                    </a>
 
                 </div>
 
             </form>
 
         </div>
-    </div>
 
-    <!-- Course Results -->
-    <h4 class="mb-4">Available Courses</h4>
 
-    <div class="row">
+        <!-- COURSE HEADING -->
 
-        {% for course in courses %}
+        <div class="course-section-header">
 
-        <div class="col-md-4 mb-4">
+            <div>
 
-            <div class="card h-100 shadow-sm">
+                <h2>Explore Our Learning Collection</h2>
 
-                {% if course.thumbnail %}
-                <img src="{{ course.thumbnail.url }}"
-                     class="card-img-top"
-                     style="height:200px; object-fit:cover;">
-                {% endif %}
+                <p>
+                    Find the knowledge and skills to move forward.
+                </p>
 
-                <div class="card-body">
+                <div class="section-line"></div>
 
-                    <span class="badge bg-primary">
-                        {{ course.category }}
-                    </span>
-
-                    <h5 class="card-title mt-2">
-                        {{ course.title }}
-                    </h5>
-
-                    <p class="card-text">
-                        {{ course.description|truncatewords:20 }}
-                    </p>
-
-                    <p>
-                        Level: {{ course.get_level_display }}
-                    </p>
-
-                    <h5>₹{{ course.price }}</h5>
-
-                    <a href="{% url 'course_detail' course.slug %}"
-                       class="btn btn-primary">
-                        View Course
-                    </a>
-
-                </div>
             </div>
 
         </div>
 
-        {% empty %}
 
-        <div class="col-12 text-center py-5">
-            <h4>No courses found!</h4>
-            <p class="text-muted">
-                Try changing your search or filter options.
-            </p>
+        <!-- COURSE GRID -->
 
-            <a href="{% url 'course_list' %}"
-               class="btn btn-primary">
-                View All Courses
-            </a>
+        <div class="row g-4">
+
+            {% for course in courses %}
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="premium-course-card">
+
+                    <div class="premium-image-wrapper">
+
+                        {% if course.thumbnail %}
+
+                            <img src="{{ course.thumbnail.url }}"
+                                 alt="{{ course.title }}"
+                                 class="premium-course-image">
+
+                        {% else %}
+
+                            <div class="premium-image-placeholder">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+
+                        {% endif %}
+
+                        <div class="course-image-overlay"></div>
+
+                    </div>
+
+
+                    <div class="premium-card-body">
+
+                        <span class="premium-category">
+                            <i class="bi bi-bookmark-star me-1"></i>
+                            {{ course.category }}
+                        </span>
+
+                        <h4 class="premium-course-title">
+                            {{ course.title }}
+                        </h4>
+
+                        <p class="premium-description">
+                            {{ course.description|truncatewords:20 }}
+                        </p>
+
+                        <div class="premium-course-meta">
+
+                            <span class="premium-level">
+                                <i class="bi bi-bar-chart-fill me-1"></i>
+                                {{ course.get_level_display }}
+                            </span>
+
+                            {% if course.price == 0 %}
+
+                                <span class="premium-price free">
+                                    FREE
+                                </span>
+
+                            {% else %}
+
+                                <span class="premium-price">
+                                    ₹{{ course.price }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <a href="{% url 'course_detail' course.slug %}"
+                           class="premium-view-btn">
+
+                            Explore Course
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% empty %}
+
+            <div class="col-12">
+
+                <div class="premium-empty">
+
+                    <div class="premium-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h3>No Courses Found</h3>
+
+                    <p>
+                        We couldn't find a course matching your search.
+                        Try another keyword or adjust your filters.
+                    </p>
+
+                    <a href="{% url 'course_list' %}"
+                       class="btn btn-primary text-white">
+                        Explore All Courses
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
         </div>
 
-        {% endfor %}
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="course-pagination-wrapper">
+
+            <div class="pagination-info">
+
+                Showing
+                <strong>{{ page_obj.start_index }}</strong>
+                –
+                <strong>{{ page_obj.end_index }}</strong>
+                of
+                <strong>{{ page_obj.paginator.count }}</strong>
+                courses
+
+            </div>
+
+
+            <nav aria-label="Course pagination">
+
+                <ul class="pagination premium-pagination">
+
+                    <!-- PREVIOUS -->
+
+                    {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+
+                        <a class="page-link"
+                           href="?{{ query_params }}&page={{ page_obj.previous_page_number }}">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </a>
+
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item disabled">
+
+                        <span class="page-link">
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+                        </span>
+
+                    </li>
+
+                    {% endif %}
+
+
+                    <!-- PAGE NUMBERS -->
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if page_obj.number == num %}
+
+                            <li class="page-item active">
+
+                                <span class="page-link">
+                                    {{ num }}
+                                </span>
+
+                            </li>
+
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?{{ query_params }}&page={{ num }}">
+                                    {{ num }}
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    <!-- NEXT -->
+
+                    {% if page_obj.has_next %}
+
+                    <li class="page-item">
+
+                        <a class="page-link"
+                           href="?{{ query_params }}&page={{ page_obj.next_page_number }}">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item disabled">
+
+                        <span class="page-link">
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- BOTTOM BANNER -->
+
+        <div class="learning-banner">
+
+            <div>
+
+                <h4>Invest in Your Future.</h4>
+
+                <p>
+                    Every new skill is another step towards your goals.
+                    Start learning with CompSciTrail today.
+                </p>
+
+            </div>
+
+            <i class="bi bi-mortarboard-fill learning-banner-icon"></i>
+
+        </div>
 
     </div>
+
 </div>
 
 {% endblock %}
