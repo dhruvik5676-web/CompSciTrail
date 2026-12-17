@@ -4,59 +4,103 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import models
-
+from django.core.paginator import Paginator
 from .models import Course, Category, CourseReview
 from apps.accounts.models import Enrollment
 
 
 
 
+
+
 def course_list(request):
+
     courses = Course.objects.filter(
         is_published=True
     ).select_related('category', 'instructor')
 
-    # Search by course title
+    # Search Courses
     search_query = request.GET.get('search', '')
+
     if search_query:
-        courses = courses.filter(title__icontains=search_query)
+        courses = courses.filter(
+            title__icontains=search_query
+        )
 
-    # Filter by category
+    # Category Filter
     category_id = request.GET.get('category', '')
-    if category_id:
-        courses = courses.filter(category_id=category_id)
 
-    # Filter by difficulty level
+    if category_id:
+        courses = courses.filter(
+            category_id=category_id
+        )
+
+    # Level Filter
     level = request.GET.get('level', '')
+
     if level:
         courses = courses.filter(level=level)
 
-    # Filter by price
+    # Price Filter
     price = request.GET.get('price', '')
+
     if price == 'free':
         courses = courses.filter(price=0)
+
     elif price == 'paid':
         courses = courses.filter(price__gt=0)
 
+    # Course Sorting
+    sort_by = request.GET.get('sort', 'newest')
+
+    if sort_by == 'oldest':
+        courses = courses.order_by('created_at')
+
+    elif sort_by == 'price_low':
+        courses = courses.order_by('price', '-created_at')
+
+    elif sort_by == 'price_high':
+        courses = courses.order_by('-price', '-created_at')
+
+    elif sort_by == 'name':
+        courses = courses.order_by('title')
+
+    else:
+        sort_by = 'newest'
+        courses = courses.order_by('-created_at')
+
+    # Get Categories
     categories = Category.objects.all()
 
+    # Course Pagination
+    paginator = Paginator(courses, 6)
+
+    page_number = request.GET.get('page')
+
+    page_obj = paginator.get_page(page_number)
+
+    # Preserve Search and Filter Parameters
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
+    # Context
     context = {
-        'courses': courses,
+        'courses': page_obj,
+        'page_obj': page_obj,
         'categories': categories,
         'search_query': search_query,
         'selected_category': category_id,
         'selected_level': level,
         'selected_price': price,
+        'selected_sort': sort_by,
+        'query_params': query_params.urlencode(),
     }
-
-    return render(request, 'curriculum/course_list.html', context)
 
     return render(
         request,
         'curriculum/course_list.html',
-        {'courses': courses}
+        context
     )
-
 
 
 def course_detail(request, slug):

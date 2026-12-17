@@ -1,234 +1,493 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Student Dashboard | LearnFlow{% endblock %}
+{% block title %}Student Dashboard | CompSciTrail{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<style>
+    .dashboard-wrapper {
+        padding: 35px 0 60px;
+        background: #f5f8ff;
+        min-height: 100vh;
+    }
 
-    <!-- Welcome Section -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>Welcome back, {{ student.username }}!</h2>
-            <p class="text-muted">
-                Continue your learning journey with LearnFlow.
-            </p>
-        </div>
+    .welcome-card {
+        background: linear-gradient(135deg, #1769e0, #6848d8);
+        color: white;
+        padding: 35px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        box-shadow: 0 8px 25px rgba(35, 91, 190, 0.15);
+    }
 
-        <a href="{% url 'profile' %}" class="btn btn-outline-primary">
-            <i class="bi bi-person-circle"></i>
-            My Profile
-        </a>
-    </div>
+    .welcome-card h2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
 
-    <!-- Dashboard Statistics -->
-    <div class="row g-4 mb-5">
+    .welcome-card p {
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
 
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 p-4">
-                <h5>Total Enrolled Courses</h5>
-                <h2 class="text-primary">{{ total_courses }}</h2>
+    .profile-btn {
+        background: white;
+        color: #1769e0;
+        padding: 11px 22px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .profile-btn:hover {
+        background: #edf3ff;
+        color: #1769e0;
+    }
+
+    .section-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #202b45;
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 23px;
+        border-radius: 15px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        border: 1px solid #edf0f7;
+    }
+
+    .stat-label {
+        color: #75809a;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        color: #202b45;
+        font-size: 30px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 15px;
+    }
+
+    .icon-blue {
+        background: #e7f0ff;
+        color: #1769e0;
+    }
+
+    .icon-green {
+        background: #e4f8ed;
+        color: #159957;
+    }
+
+    .icon-purple {
+        background: #f0eaff;
+        color: #7651d6;
+    }
+
+    .icon-orange {
+        background: #fff0df;
+        color: #e58a20;
+    }
+
+    .dashboard-section {
+        margin-top: 35px;
+    }
+
+    .course-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        height: 100%;
+        border: 1px solid #edf0f7;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .course-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .dashboard-course-image {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .dashboard-course-placeholder {
+        width: 100%;
+        height: 190px;
+        background: linear-gradient(135deg, #dceaff, #eee6ff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 65px;
+    }
+
+    .course-card-body {
+        padding: 22px;
+    }
+
+    .course-card h5 {
+        color: #202b45;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .course-description {
+        color: #75809a;
+        font-size: 14px;
+        min-height: 42px;
+    }
+
+    .progress {
+        height: 9px;
+        border-radius: 20px;
+        background: #e9edf5;
+        margin-top: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        border-radius: 20px;
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #75809a;
+        font-size: 13px;
+        margin-top: 18px;
+    }
+
+    .continue-btn {
+        display: block;
+        text-align: center;
+        background: #1769e0;
+        color: white;
+        padding: 11px;
+        border-radius: 9px;
+        text-decoration: none;
+        margin-top: 20px;
+        font-weight: 600;
+    }
+
+    .continue-btn:hover {
+        background: #1055bb;
+        color: white;
+    }
+
+    .empty-card {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 15px;
+        padding: 35px 20px;
+        text-align: center;
+        color: #75809a;
+    }
+
+    .empty-card h5 {
+        color: #202b45;
+        margin-bottom: 10px;
+    }
+
+    .assessment-card {
+        background: white;
+        padding: 24px;
+        border-radius: 15px;
+        height: 100%;
+        border: 1px solid #edf0f7;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .assessment-card h5 {
+        font-weight: 700;
+        color: #202b45;
+        margin-bottom: 10px;
+    }
+
+    .assessment-card p {
+        color: #75809a;
+        font-size: 14px;
+    }
+
+    .assessment-link {
+        color: #1769e0;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .assessment-link:hover {
+        text-decoration: underline;
+    }
+
+    .analytics-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        border: 1px solid #edf0f7;
+        height: 100%;
+    }
+
+    .analytics-card h6 {
+        color: #75809a;
+        font-size: 14px;
+    }
+
+    .analytics-card h3 {
+        font-weight: 700;
+        color: #202b45;
+        margin-top: 10px;
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-wrapper {
+            padding-top: 20px;
+        }
+
+        .welcome-card {
+            padding: 25px 20px;
+        }
+
+        .welcome-card h2 {
+            font-size: 23px;
+        }
+
+        .section-title {
+            font-size: 20px;
+        }
+
+        .dashboard-course-image,
+        .dashboard-course-placeholder {
+            height: 170px;
+        }
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="container">
+
+        <!-- Welcome Section -->
+        <div class="welcome-card">
+            <div>
+                <h2>Welcome back, {{ student.username }}!</h2>
+                <p>Continue your learning journey with CompSciTrail.</p>
             </div>
+
+            <a href="{% url 'profile' %}" class="profile-btn">
+                My Profile
+            </a>
         </div>
 
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 p-4">
-                <h5>Completed Lessons</h5>
-                <h2 class="text-success">{{ completed_lessons }}</h2>
+        <!-- Student Statistics -->
+        <h3 class="section-title">My Learning Overview</h3>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">📚</div>
+                    <p class="stat-label">Enrolled Courses</p>
+                    <h3 class="stat-number">{{ total_courses }}</h3>
+                </div>
             </div>
+
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">✓</div>
+                    <p class="stat-label">Completed Lessons</p>
+                    <h3 class="stat-number">{{ completed_lessons }}</h3>
+                </div>
+            </div>
+
         </div>
 
-    </div>
+        <!-- My Courses -->
+        <div class="dashboard-section">
 
-    <!-- My Courses -->
-    <h3 class="mb-4">My Courses</h3>
+            <h3 class="section-title">My Courses</h3>
 
-    <div class="row g-4">
+            <div class="row g-4">
 
-        {% for enrollment in enrollments %}
+                {% for enrollment in enrollments %}
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm border-0 h-100 p-3">
+                <div class="col-md-6 col-lg-4">
 
-                <h5>{{ enrollment.course.title }}</h5>
+                    <div class="course-card">
 
-                <p class="text-muted">
-                    {{ enrollment.course.description|truncatewords:20 }}
-                </p>
+                        <!-- Course Thumbnail -->
+                        {% if enrollment.course.thumbnail %}
+                            <img
+                                src="{{ enrollment.course.thumbnail.url }}"
+                                alt="{{ enrollment.course.title }}"
+                                class="dashboard-course-image"
+                            >
+                        {% else %}
+                            <div class="dashboard-course-placeholder">
+                                📘
+                            </div>
+                        {% endif %}
 
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between">
-                        <small>Course Progress</small>
-                        <small class="fw-bold">
-                            {{ enrollment.progress }}%
-                        </small>
-                    </div>
+                        <div class="course-card-body">
 
-                    <div class="progress">
-                        <div class="progress-bar bg-success"
-                             role="progressbar"
-                             style="width: {{ enrollment.progress }}%;"
-                             aria-valuenow="{{ enrollment.progress }}"
-                             aria-valuemin="0"
-                             aria-valuemax="100">
+                            <h5>{{ enrollment.course.title }}</h5>
+
+                            <p class="course-description">
+                                {{ enrollment.course.description|truncatewords:15 }}
+                            </p>
+
+                            <div class="progress-text">
+                                <span>Course Progress</span>
+                                <strong>{{ enrollment.progress }}%</strong>
+                            </div>
+
+                            <div class="progress">
+                                <div
+                                    class="progress-bar bg-success"
+                                    role="progressbar"
+                                    style="width: {{ enrollment.progress }}%;"
+                                    aria-valuenow="{{ enrollment.progress }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100">
+                                </div>
+                            </div>
+
+                            <a
+                                href="{% url 'course_learning' enrollment.course.slug %}"
+                                class="continue-btn">
+                                Continue Learning →
+                            </a>
+
                         </div>
                     </div>
+
                 </div>
 
-                <a href="{% url 'course_learning' enrollment.course.slug %}"
-                   class="btn btn-primary w-100">
-                    Continue Learning
-                </a>
+                {% empty %}
 
-            </div>
-        </div>
+                <div class="col-12">
+                    <div class="empty-card">
+                        <div style="font-size: 50px;">📚</div>
+                        <h5>No Courses Enrolled Yet</h5>
+                        <p>Start your learning journey by exploring our courses.</p>
 
-        {% empty %}
-
-        <div class="col-12">
-            <div class="alert alert-info">
-                You have not enrolled in any courses yet.
-
-                <a href="{% url 'course_list' %}">
-                    Explore Courses
-                </a>
-            </div>
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-    <!-- Assessment Section -->
-    <h3 class="mt-5 mb-4">My Assessments</h3>
-
-    <div class="row g-4">
-
-        <!-- My Quizzes -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body text-center p-4">
-
-                    <div class="mb-3">
-                        <i class="bi bi-clipboard-check text-success"
-                           style="font-size: 40px;"></i>
+                        <a href="{% url 'course_list' %}" class="btn btn-primary">
+                            Explore Courses
+                        </a>
                     </div>
-
-                    <h5 class="fw-bold">My Quizzes</h5>
-
-                    <p class="text-muted">
-                        Test your knowledge with available course quizzes.
-                    </p>
-
-                    <a href="{% url 'quiz_list' %}"
-                       class="btn btn-success w-100">
-                        Start Quiz
-                    </a>
-
                 </div>
+
+                {% endfor %}
+
             </div>
         </div>
 
-        <!-- Quiz History -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body text-center p-4">
+        <!-- My Assessments -->
+        <div class="dashboard-section">
 
-                    <div class="mb-3">
-                        <i class="bi bi-journal-check text-primary"
-                           style="font-size: 40px;"></i>
+            <h3 class="section-title">My Assessments</h3>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="assessment-card">
+                        <div class="stat-icon icon-blue">📝</div>
+                        <h5>My Quizzes</h5>
+                        <p>Test your knowledge and improve your skills.</p>
+                        <a href="{% url 'quiz_list' %}" class="assessment-link">
+                            View Quizzes →
+                        </a>
                     </div>
-
-                    <h5 class="fw-bold">Quiz History</h5>
-
-                    <p class="text-muted">
-                        View your previous quiz attempts, scores and results.
-                    </p>
-
-                    <a href="{% url 'quiz_history' %}"
-                       class="btn btn-primary w-100">
-                        View Quiz History
-                    </a>
-
                 </div>
+
+                <div class="col-md-4">
+                    <div class="assessment-card">
+                        <div class="stat-icon icon-purple">📊</div>
+                        <h5>Quiz History</h5>
+                        <p>Check your previous quiz attempts and scores.</p>
+                        <a href="{% url 'quiz_history' %}" class="assessment-link">
+                            View History →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="assessment-card">
+                        <div class="stat-icon icon-orange">🏆</div>
+                        <h5>My Certificates</h5>
+                        <p>View your earned course completion certificates.</p>
+                        <a href="{% url 'certificate_list' %}" class="assessment-link">
+                            View Certificates →
+                        </a>
+                    </div>
+                </div>
+
             </div>
         </div>
 
-        <!-- My Certificates -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-body text-center p-4">
+        <!-- Quiz Analytics -->
+        <div class="dashboard-section">
 
-                    <div class="mb-3">
-                        <i class="bi bi-award-fill text-warning"
-                           style="font-size: 40px;"></i>
+            <h3 class="section-title">Quiz Analytics</h3>
+
+            <div class="row g-4">
+
+                <div class="col-md-3 col-6">
+                    <div class="analytics-card">
+                        <h6>Total Attempts</h6>
+                        <h3>{{ total_quiz_attempts }}</h3>
                     </div>
-
-                    <h5 class="fw-bold">My Certificates</h5>
-
-                    <p class="text-muted">
-                        View and print your course completion certificates.
-                    </p>
-
-                    <a href="{% url 'certificate_list' %}"
-                       class="btn btn-warning w-100">
-                        View Certificates
-                    </a>
-
                 </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="analytics-card">
+                        <h6>Passed Quizzes</h6>
+                        <h3 class="text-success">{{ passed_quizzes }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="analytics-card">
+                        <h6>Failed Quizzes</h6>
+                        <h3 class="text-danger">{{ failed_quizzes }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="analytics-card">
+                        <h6>Average Score</h6>
+                        <h3>{{ average_quiz_score }}%</h3>
+                    </div>
+                </div>
+
             </div>
         </div>
 
     </div>
-
-    <!-- Quiz Analytics -->
-    <h3 class="mt-5 mb-4">Quiz Analytics</h3>
-
-    <div class="row g-4">
-
-        <!-- Total Quiz Attempts -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 p-4 h-100">
-                <h6 class="text-muted">Total Quiz Attempts</h6>
-                <h2 class="text-primary">
-                    {{ total_quiz_attempts|default:0 }}
-                </h2>
-            </div>
-        </div>
-
-        <!-- Passed Quizzes -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 p-4 h-100">
-                <h6 class="text-muted">Passed Quizzes</h6>
-                <h2 class="text-success">
-                    {{ passed_quizzes|default:0 }}
-                </h2>
-            </div>
-        </div>
-
-        <!-- Failed Quizzes -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 p-4 h-100">
-                <h6 class="text-muted">Failed Quizzes</h6>
-                <h2 class="text-danger">
-                    {{ failed_quizzes|default:0 }}
-                </h2>
-            </div>
-        </div>
-
-        <!-- Average Quiz Score -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 p-4 h-100">
-                <h6 class="text-muted">Average Quiz Score</h6>
-                <h2 class="text-info">
-                    {{ average_quiz_score|default:0 }}%
-                </h2>
-            </div>
-        </div>
-
-    </div>
-
 </div>
 
 {% endblock %}

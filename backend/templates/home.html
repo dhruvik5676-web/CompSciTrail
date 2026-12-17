@@ -1,47 +1,896 @@
 
 {% extends 'base.html' %}
 
-{% block title %}
-Home | LearnFlow
-{% endblock %}
+{% block title %}Home | CompSciTrail{% endblock %}
 
 {% block content %}
 
-<section class="hero-section text-center py-5">
-    <div class="container">
+<style>
 
-        <h1 class="display-4 fw-bold">
-            Welcome to LearnFlow
-        </h1>
+/* ================================
+   CompSciTrail PREMIUM HOME PAGE
+================================ */
 
-        <p class="lead mt-3">
-            Learn new skills, improve your knowledge
-            and build your future.
-        </p>
+.home-page {
+    --navy: #15162e;
+    --purple: #7661d8;
+    --gold: #d6ad62;
+    --ivory: #faf9f6;
+    --muted: #818398;
 
-        <a href="#courses" class="btn btn-primary btn-lg mt-3">
-            Explore Courses
-        </a>
+    background: var(--ivory);
+    color: var(--navy);
+}
 
-    </div>
-</section>
+/* HERO */
 
-<section id="courses" class="container py-5 text-center">
-    <h2>Our Courses</h2>
-    <p>Explore exciting courses coming soon!</p>
-</section>
+.home-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 110px 20px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(
+        125deg,
+        #15162e,
+        #302858,
+        #514078
+    );
+}
 
-<section id="about" class="container py-5 text-center">
-    <h2>About LearnFlow</h2>
-    <p>
-        LearnFlow is an online learning platform
-        designed to make learning simple and accessible.
-    </p>
-</section>
+.home-hero::before,
+.home-hero::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(214,173,98,.22);
+    border-radius: 50%;
+    pointer-events: none;
+}
 
-<section id="contact" class="container py-5 text-center">
-    <h2>Contact Us</h2>
-    <p>Contact information will be available soon.</p>
-</section>
+.home-hero::before {
+    width: 400px;
+    height: 400px;
+    top: -230px;
+    left: -100px;
+}
+
+.home-hero::after {
+    width: 500px;
+    height: 500px;
+    bottom: -350px;
+    right: -100px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 9px 20px;
+    border: 1px solid rgba(230,201,135,.5);
+    border-radius: 30px;
+    color: #e6c987;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.home-hero h1 {
+    font-size: clamp(38px, 6vw, 65px);
+    font-weight: 850;
+    line-height: 1.2;
+    letter-spacing: -2px;
+    margin-bottom: 22px;
+}
+
+.home-hero h1 span {
+    color: #e6c987;
+}
+
+.home-hero p {
+    max-width: 680px;
+    margin: 0 auto 32px;
+    color: #d7d4e8;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.hero-button {
+    display: inline-block;
+    padding: 14px 30px;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #17172e;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.hero-button:hover {
+    background: white;
+    color: var(--navy);
+    transform: translateY(-4px);
+}
+
+.hero-secondary {
+    display: inline-block;
+    padding: 13px 25px;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 10px;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    margin-left: 10px;
+    transition: .3s;
+}
+
+.hero-secondary:hover {
+    background: white;
+    color: var(--navy);
+}
+
+/* COMMON SECTION */
+
+.home-section {
+    padding: 80px 0;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-heading .small-title {
+    color: var(--purple);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    font-size: 34px;
+    font-weight: 850;
+    color: var(--navy);
+    margin: 12px 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.gold-line {
+    width: 60px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 10px;
+    margin: 15px auto;
+}
+
+/* FEATURE CARDS */
+
+.feature-card {
+    height: 100%;
+    background: white;
+    border: 1px solid #ece9e1;
+    border-radius: 18px;
+    padding: 32px 25px;
+    box-shadow: 0 8px 25px rgba(30,29,55,.05);
+    transition: .3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(30,29,55,.12);
+}
+
+.feature-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 17px;
+    background: #eeeaff;
+    color: var(--purple);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    margin-bottom: 22px;
+}
+
+.feature-card h4 {
+    font-weight: 800;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* COURSE CARDS */
+
+.courses-section {
+    background: #f1eff8;
+}
+
+.home-course-card {
+    height: 100%;
+    background: white;
+    border: 1px solid #e8e5ed;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: .3s;
+}
+
+.home-course-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(30,29,55,.12);
+}
+
+.home-course-image {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+.home-course-placeholder {
+    height: 210px;
+    background: linear-gradient(135deg,#eeeaff,#ddd8f5);
+    color: var(--purple);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 55px;
+}
+
+.home-course-body {
+    padding: 23px;
+}
+
+.home-course-body h4 {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.home-course-body p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.course-category {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #eeeaff;
+    color: #6653bd;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.home-course-price {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.home-course-button {
+    display: block;
+    text-align: center;
+    background: var(--navy);
+    color: white;
+    text-decoration: none;
+    padding: 11px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.home-course-button:hover {
+    background: var(--purple);
+    color: white;
+}
+
+/* ABOUT SECTION */
+
+.about-section {
+    background: white;
+}
+
+.about-box {
+    background: linear-gradient(120deg,#171831,#3c3267);
+    color: white;
+    border-radius: 22px;
+    padding: 55px;
+    overflow: hidden;
+    position: relative;
+}
+
+.about-box h2 {
+    font-size: 34px;
+    font-weight: 850;
+    margin-bottom: 20px;
+}
+
+.about-box h2 span {
+    color: #e6c987;
+}
+
+.about-box p {
+    color: #d3d1e3;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.about-icon {
+    color: #e6c987;
+    font-size: 110px;
+    text-align: center;
+    opacity: .9;
+}
+
+/* CONTACT SECTION */
+
+.contact-section {
+    background: var(--ivory);
+}
+
+.contact-card {
+    height: 100%;
+    background: white;
+    padding: 30px 20px;
+    border: 1px solid #ece9e1;
+    border-radius: 16px;
+    text-align: center;
+    transition: .3s;
+}
+
+.contact-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+
+.contact-icon {
+    color: var(--purple);
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.contact-card h5 {
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.contact-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* FINAL CTA */
+
+.home-cta {
+    padding: 65px 20px;
+    text-align: center;
+    background: linear-gradient(120deg,#252644,#49376d);
+    color: white;
+}
+
+.home-cta h2 {
+    font-weight: 850;
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.home-cta p {
+    color: #d3d1e3;
+    margin-bottom: 25px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:767px) {
+
+    .home-hero {
+        padding: 75px 18px;
+    }
+
+    .home-hero h1 {
+        font-size: 38px;
+        letter-spacing: -1px;
+    }
+
+    .home-hero p {
+        font-size: 14px;
+    }
+
+    .hero-secondary {
+        margin: 12px 0 0;
+    }
+
+    .home-section {
+        padding: 55px 0;
+    }
+
+    .section-heading h2 {
+        font-size: 27px;
+    }
+
+    .about-box {
+        padding: 30px 23px;
+    }
+
+    .about-box h2 {
+        font-size: 27px;
+    }
+
+    .about-icon {
+        font-size: 65px;
+        margin-top: 20px;
+    }
+    .feature-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 17px;
+    background: #eeeaff;
+    color: #7661d8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    margin-bottom: 22px;
+}
+
+}
+
+</style>
+
+
+<div class="home-page">
+
+    <!-- HERO SECTION -->
+
+    <section class="home-hero">
+
+        <div class="container hero-content">
+
+            <span class="hero-label">
+                WELCOME TO CompSciTrail ACADEMY
+            </span>
+
+            <h1>
+                Learn Today.
+                <span>Lead Tomorrow.</span>
+            </h1>
+
+            <p>
+                Learn new skills, improve your knowledge and build your future.
+                Explore quality courses and start your learning journey with CompSciTrail.
+            </p>
+
+            <a href="{% url 'course_list' %}" class="hero-button">
+                <i class="bi bi-compass me-2"></i>
+                Explore Courses
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'dashboard' %}" class="hero-secondary">
+                    My Dashboard
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="hero-secondary">
+                    Get Started
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- WHY CompSciTrail -->
+
+    <section class="home-section">
+
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="small-title">
+                    WHY CHOOSE US
+                </span>
+
+                <h2>Learn Better. Grow Faster.</h2>
+
+                <p>
+                    Everything you need to make your learning experience successful.
+                </p>
+
+                <div class="gold-line"></div>
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                       <div class="feature-icon">
+    <span>🎓</span>
+</div>
+
+                        <h4>Quality Learning</h4>
+
+                        <p>
+                            Explore structured courses designed to help you
+                            understand concepts and build practical knowledge.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                       <div class="feature-icon">
+    <span>📚</span>
+</div>
+
+                        <h4>Learn At Your Pace</h4>
+
+                        <p>
+                            Study lessons at your convenience and continue
+                            learning whenever you are ready.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="feature-card">
+
+                       <div class="feature-icon">
+    <span>🏆</span>
+</div>
+                        <h4>Track Your Progress</h4>
+
+                        <p>
+                            Complete lessons, test your knowledge and earn
+                            certificates as you achieve your learning goals.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- OUR COURSES -->
+
+    <section class="home-section courses-section">
+
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="small-title">
+                    START LEARNING
+                </span>
+
+                <h2>Explore Our Courses</h2>
+
+                <p>
+                    Discover courses that help you develop valuable skills.
+                </p>
+
+                <div class="gold-line"></div>
+
+            </div>
+
+
+            <div class="row g-4">
+
+                {% for course in courses %}
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="home-course-card">
+
+                            {% if course.thumbnail %}
+
+                                <img src="{{ course.thumbnail.url }}"
+                                     alt="{{ course.title }}"
+                                     class="home-course-image">
+
+                            {% else %}
+
+                                <div class="home-course-placeholder">
+                                    <i class="bi bi-book-half"></i>
+                                </div>
+
+                            {% endif %}
+
+
+                            <div class="home-course-body">
+
+                                <span class="course-category">
+                                    {{ course.category }}
+                                </span>
+
+                                <h4>{{ course.title }}</h4>
+
+                                <p>
+                                    {{ course.description|truncatewords:18 }}
+                                </p>
+
+                                <div class="home-course-price">
+
+                                    {% if course.price == 0 %}
+                                        <span style="color:#18875c;">FREE</span>
+                                    {% else %}
+                                        ₹{{ course.price }}
+                                    {% endif %}
+
+                                </div>
+
+                                <a href="{% url 'course_detail' course.slug %}"
+                                   class="home-course-button">
+
+                                    View Course
+                                    <i class="bi bi-arrow-right ms-2"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="col-12 text-center">
+
+                        <div class="feature-card">
+
+                            <i class="bi bi-journal-bookmark"
+                               style="font-size:45px;color:#7661d8;">
+                            </i>
+
+                            <h4 class="mt-3">
+                                Explore Our Learning Collection
+                            </h4>
+
+                            <p>
+                                Discover our available courses and start
+                                learning something new today.
+                            </p>
+
+                            <a href="{% url 'course_list' %}"
+                               class="home-course-button mt-3">
+
+                                Browse All Courses
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="text-center mt-5">
+
+                <a href="{% url 'course_list' %}"
+                   class="hero-button">
+
+                    View All Courses
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT CompSciTrail -->
+
+    <section class="home-section about-section">
+
+        <div class="container">
+
+            <div class="about-box">
+
+                <div class="row align-items-center">
+
+                    <div class="col-md-8">
+
+                        <span class="hero-label">
+                            ABOUT OUR PLATFORM
+                        </span>
+
+                        <h2>
+                            Education That Moves
+                            <span>You Forward.</span>
+                        </h2>
+
+                        <p>
+                            CompSciTrail is an online learning platform designed
+                            to make learning simple and accessible. Our platform
+                            provides organized courses, lesson tracking,
+                            assessments and certificates to support your
+                            learning journey.
+                        </p>
+
+                        <a href="{% url 'course_list' %}"
+                           class="hero-button">
+
+                            Start Learning
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="about-icon">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTACT US -->
+
+    <section class="home-section contact-section">
+
+        <div class="container">
+
+            <div class="section-heading">
+
+                <span class="small-title">
+                    WE ARE HERE TO HELP
+                </span>
+
+                <h2>Contact & Support</h2>
+
+                <p>
+                    Have questions? CompSciTrail is here to support your journey.
+                </p>
+
+                <div class="gold-line"></div>
+
+            </div>
+
+
+            <div class="row g-4 justify-content-center">
+
+                <div class="col-md-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-book"></i>
+                        </div>
+
+                        <h5>Course Information</h5>
+
+                        <p>
+                            Explore our courses and learning opportunities.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+
+                        <h5>Student Support</h5>
+
+                        <p>
+                            Access your profile and manage your learning.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="contact-card">
+
+                        <div class="contact-icon">
+                            <i class="bi bi-question-circle"></i>
+                        </div>
+
+                        <h5>Learning Assistance</h5>
+
+                        <p>
+                            Visit your course lessons and assessment pages.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FINAL CALL TO ACTION -->
+
+    <section class="home-cta">
+
+        <div class="container">
+
+            <h2>Your Learning Journey Starts Here.</h2>
+
+            <p>
+                Take the next step towards your goals with CompSciTrail.
+            </p>
+
+            <a href="{% url 'course_list' %}"
+               class="hero-button">
+
+                Explore Courses
+                <i class="bi bi-arrow-right ms-2"></i>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
 
 {% endblock %}

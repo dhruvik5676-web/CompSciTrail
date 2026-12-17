@@ -1,62 +1,280 @@
 
 {% extends 'base.html' %}
 
-{% block title %}My Profile | LearnFlow{% endblock %}
+{% block title %}My Profile | CompSciTrail{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<style>
+    .profile-page {
+        background: #f4f7fc;
+        min-height: 80vh;
+        padding: 55px 15px;
+    }
 
-    <div class="row justify-content-center">
+    .profile-card {
+        max-width: 850px;
+        margin: auto;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+    }
 
-        <div class="col-lg-8">
+    .profile-header {
+        background: linear-gradient(135deg, #0866e8, #4936d9);
+        color: white;
+        padding: 30px 35px;
+    }
 
-            <div class="card shadow border-0">
+    .profile-header h2 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
 
-                <div class="card-header bg-primary text-white p-4">
-                    <h3 class="mb-0">My Student Profile</h3>
-                    <p class="mb-0">Manage your personal information</p>
-                </div>
+    .profile-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
 
-                <div class="card-body p-4">
+    .profile-body {
+        padding: 35px;
+    }
 
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-success">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    {% endif %}
+    .profile-avatar {
+        width: 125px;
+        height: 125px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #e8efff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-section-title {
+        color: #24334d;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e9edf5;
+    }
+
+    .profile-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .profile-field {
+        min-width: 0;
+    }
+
+    .profile-field:has(textarea),
+    .profile-field:has(input[type="file"]) {
+        grid-column: 1 / -1;
+    }
+
+    .profile-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #34445d;
+        margin-bottom: 8px;
+    }
+
+    .profile-field input:not([type="checkbox"]),
+    .profile-field select,
+    .profile-field textarea {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #dce3ee;
+        border-radius: 9px;
+        background: #fff;
+        color: #25334a;
+        font-size: 14px;
+        transition: 0.2s ease;
+    }
+
+    .profile-field input:focus,
+    .profile-field select:focus,
+    .profile-field textarea:focus {
+        border-color: #2878ee;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(40, 120, 238, 0.12);
+    }
+
+    .profile-field input[type="file"] {
+        padding: 9px;
+        background: #f8faff;
+    }
+
+    .profile-field textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .profile-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 22px;
+        border-top: 1px solid #e9edf5;
+    }
+
+    .profile-actions .btn {
+        padding: 11px 23px;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .profile-save-btn {
+        background: #0866e8;
+        color: white;
+        border: none;
+    }
+
+    .profile-save-btn:hover {
+        background: #0754c0;
+        color: white;
+    }
+
+    .profile-alert {
+        border-radius: 9px;
+    }
+
+    .profile-error {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 576px) {
+        .profile-page {
+            padding: 25px 10px;
+        }
+
+        .profile-header {
+            padding: 25px 20px;
+        }
+
+        .profile-header h2 {
+            font-size: 22px;
+        }
+
+        .profile-body {
+            padding: 22px 18px;
+        }
+
+        .profile-form-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .profile-field:has(textarea),
+        .profile-field:has(input[type="file"]) {
+            grid-column: auto;
+        }
+
+        .profile-actions {
+            flex-direction: column;
+        }
+
+        .profile-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="profile-page">
+
+    <div class="container">
+
+        <div class="card profile-card">
+
+            <!-- Header -->
+            <div class="profile-header">
+                <h2>My Profile</h2>
+                <p>Manage your account and personal information.</p>
+            </div>
+
+            <div class="profile-body">
+
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show profile-alert">
+                            {{ message }}
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert">
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Profile Picture -->
+                <div class="text-center mb-4">
 
                     {% if user_profile.profile_picture %}
-                        <div class="text-center mb-4">
-                            <img src="{{ user_profile.profile_picture.url }}"
-                                 alt="Profile Picture"
-                                 class="rounded-circle"
-                                 width="120"
-                                 height="120"
-                                 style="object-fit: cover;">
+                        <img src="{{ user_profile.profile_picture.url }}"
+                             alt="Profile Picture"
+                             class="profile-avatar">
+                    {% else %}
+                        <div class="profile-avatar d-inline-flex align-items-center justify-content-center bg-light">
+                            <i class="bi bi-person-fill text-primary"
+                               style="font-size: 65px;"></i>
                         </div>
                     {% endif %}
 
-                    <form method="POST" enctype="multipart/form-data">
+                    <h5 class="mt-3 mb-1 fw-bold">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </h5>
 
-                        {% csrf_token %}
+                    <p class="text-muted small mb-0">
+                        {{ request.user.email }}
+                    </p>
 
-                        <h5 class="mb-3">Account Information</h5>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    {% if user_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ user_form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% if profile_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ profile_form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Account Information -->
+                    <h5 class="profile-section-title">
+                        <i class="bi bi-person-circle me-2 text-primary"></i>
+                        Account Information
+                    </h5>
+
+                    <div class="profile-form-grid">
 
                         {% for field in user_form %}
 
-                            <div class="mb-3">
+                            <div class="profile-field">
 
-                                <label class="form-label">
+                                <label for="{{ field.id_for_label }}">
                                     {{ field.label }}
                                 </label>
 
                                 {{ field }}
 
                                 {% for error in field.errors %}
-                                    <div class="text-danger small">
+                                    <div class="profile-error">
                                         {{ error }}
                                     </div>
                                 {% endfor %}
@@ -65,22 +283,28 @@
 
                         {% endfor %}
 
-                        <hr>
+                    </div>
 
-                        <h5 class="mb-3">Personal Information</h5>
+                    <!-- Personal Information -->
+                    <h5 class="profile-section-title mt-5">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                        Personal Information
+                    </h5>
+
+                    <div class="profile-form-grid">
 
                         {% for field in profile_form %}
 
-                            <div class="mb-3">
+                            <div class="profile-field">
 
-                                <label class="form-label">
+                                <label for="{{ field.id_for_label }}">
                                     {{ field.label }}
                                 </label>
 
                                 {{ field }}
 
                                 {% for error in field.errors %}
-                                    <div class="text-danger small">
+                                    <div class="profile-error">
                                         {{ error }}
                                     </div>
                                 {% endfor %}
@@ -89,23 +313,26 @@
 
                         {% endfor %}
 
-                        <div class="d-flex gap-2 mt-4">
+                    </div>
 
-                            <button type="submit"
-                                    class="btn btn-primary px-4">
-                                Save Changes
-                            </button>
+                    <!-- Buttons -->
+                    <div class="profile-actions">
 
-                            <a href="{% url 'dashboard' %}"
-                               class="btn btn-outline-secondary">
-                                Back to Dashboard
-                            </a>
+                        <button type="submit"
+                                class="btn profile-save-btn">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Save Changes
+                        </button>
 
-                        </div>
+                        <a href="{% url 'dashboard' %}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Back to Dashboard
+                        </a>
 
-                    </form>
+                    </div>
 
-                </div>
+                </form>
 
             </div>
 
