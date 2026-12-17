@@ -9,30 +9,42 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# LOAD ENVIRONMENT VARIABLES
 load_dotenv(BASE_DIR / '.env')
 
 
 # ==================================================
-# SECURITY SETTINGS - LOCAL DEVELOPMENT
+# SECURITY SETTINGS
 # ==================================================
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 if not SECRET_KEY:
-    raise ValueError("DJANGO_SECRET_KEY is missing from your .env file")
+    raise ValueError("DJANGO_SECRET_KEY is missing from environment variables")
 
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
 ]
 
-# LOCAL HTTP SETTINGS
-SECURE_SSL_REDIRECT = False
-CSRF_COOKIE_SECURE = False
-SESSION_COOKIE_SECURE = False
+render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME')
+
+if render_host:
+    ALLOWED_HOSTS.append(render_host)
+
+SECURE_SSL_REDIRECT = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = not DEBUG
+
+CSRF_TRUSTED_ORIGINS = []
+
+if render_host:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{render_host}')
 
 
 # ==================================================
@@ -47,11 +59,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # REST FRAMEWORK
     'rest_framework',
     'rest_framework.authtoken',
 
-    # PROJECT APPS
     'apps.public_site',
     'apps.curriculum',
     'apps.accounts',
@@ -67,6 +77,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -90,13 +101,8 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-
-        'DIRS': [
-            BASE_DIR / 'templates',
-        ],
-
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
-
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
@@ -117,13 +123,23 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # ==================================================
-# DATABASE CONFIGURATION - SQLITE
+# DATABASE CONFIGURATION - SQLITE ONLY
 # ==================================================
+
+SQLITE_PATH = os.getenv('SQLITE_PATH')
+
+if SQLITE_PATH:
+    DATABASE_NAME = Path(SQLITE_PATH)
+else:
+    DATABASE_NAME = BASE_DIR / 'db.sqlite3'
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATABASE_NAME,
+        'OPTIONS': {
+            'timeout': 20,
+        },
     }
 }
 
@@ -153,11 +169,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # ==================================================
 
 LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
-
 USE_TZ = True
 
 
@@ -165,20 +179,33 @@ USE_TZ = True
 # STATIC FILES
 # ==================================================
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 
 # ==================================================
 # MEDIA FILES
 # ==================================================
 
-MEDIA_URL = 'media/'
+MEDIA_URL = '/media/'
 
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(
+    os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media'))
+)
 
 
 # ==================================================
