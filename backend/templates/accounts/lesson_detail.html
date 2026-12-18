@@ -5,40 +5,592 @@
 
 {% block content %}
 
-<div class="container py-5">
+<style>
+/* =========================================
+   COMPSCITRAIL - LESSON LEARNING PAGE
+========================================= */
 
-    <!-- Course Header -->
-    <div class="mb-4">
+.lesson-page {
+    background: #f4f7fc;
+    min-height: 100vh;
+    padding: 30px 0 60px;
+    color: #17233c;
+}
+
+.lesson-container {
+    max-width: 1250px;
+    margin: auto;
+}
+
+/* Top Header */
+
+.lesson-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.back-course-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #1765c1;
+    background: white;
+    border: 1px solid #dce6f5;
+    border-radius: 9px;
+    padding: 10px 17px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.back-course-btn:hover {
+    background: #eaf2ff;
+    color: #104f9c;
+}
+
+.lesson-course-label {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Lesson Heading */
+
+.lesson-heading {
+    background: linear-gradient(120deg, #101e46, #1765b5);
+    padding: 30px 35px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.lesson-heading::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    right: -60px;
+    top: -100px;
+}
+
+.lesson-heading h1 {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 10px 0;
+    position: relative;
+    z-index: 1;
+}
+
+.lesson-heading p {
+    color: #dce9ff;
+    margin: 0;
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.lesson-label {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Main Layout */
+
+.lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 25px;
+    align-items: start;
+}
+
+.lesson-main {
+    min-width: 0;
+}
+
+.lesson-card {
+    background: white;
+    border-radius: 16px;
+    padding: 27px;
+    margin-bottom: 23px;
+    border: 1px solid #e9eef6;
+    box-shadow: 0 5px 20px rgba(20,40,80,0.045);
+}
+
+.lesson-section-title {
+    font-size: 20px;
+    font-weight: 750;
+    color: #17233c;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lesson-section-title i {
+    color: #1765c1;
+}
+
+.lesson-overview {
+    color: #68758a;
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 0;
+}
+
+/* Video Player */
+
+.lesson-video-wrapper {
+    background: #101828;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.youtube-thumbnail-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #101828;
+    text-decoration: none;
+}
+
+.youtube-thumbnail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.youtube-thumbnail-link:hover .youtube-thumbnail {
+    transform: scale(1.04);
+}
+
+.youtube-play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 76px;
+    height: 54px;
+    background: #ff0000;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 28px;
+    transition: 0.25s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+/* WHITE YOUTUBE PLAY TRIANGLE */
+
+.youtube-play-button::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+    border-left: 17px solid white;
+    margin-left: 4px;
+}
+
+.youtube-thumbnail-link:hover .youtube-play-button {
+    background: #cc0000;
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* Lesson Content */
+
+.lesson-content {
+    color: #344054;
+    font-size: 15px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.lesson-content p {
+    margin-bottom: 15px;
+}
+
+.lesson-content h1,
+.lesson-content h2,
+.lesson-content h3,
+.lesson-content h4,
+.lesson-content h5 {
+    color: #17233c;
+    font-weight: 750;
+    margin-top: 24px;
+    margin-bottom: 13px;
+}
+
+.lesson-content ul,
+.lesson-content ol {
+    padding-left: 25px;
+    margin-bottom: 18px;
+}
+
+.lesson-content li {
+    margin-bottom: 8px;
+}
+
+.lesson-content code {
+    background: #edf3ff;
+    color: #1558a5;
+    padding: 3px 7px;
+    border-radius: 5px;
+}
+
+.lesson-content pre {
+    background: #101e36;
+    color: #e5edff;
+    padding: 20px;
+    border-radius: 11px;
+    overflow-x: auto;
+    margin: 18px 0;
+}
+
+.lesson-content pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+.lesson-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* Tags */
+
+.lesson-tag {
+    display: inline-block;
+    background: #eaf2ff;
+    border: 1px solid #d8e7ff;
+    color: #1765c1;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 4px;
+}
+
+/* Completion */
+
+.completion-box {
+    background: #f7faff;
+    border: 1px solid #e2ebfa;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.completed-message {
+    background: #eaf8ef;
+    color: #187444;
+    border: 1px solid #ccebd7;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.complete-btn {
+    background: #16834b;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.complete-btn:hover {
+    background: #116b3c;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Sidebar */
+
+.lesson-sidebar {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e5ebf4;
+    box-shadow: 0 5px 20px rgba(20,40,80,0.06);
+    overflow: hidden;
+    position: sticky;
+    top: 20px;
+}
+
+.sidebar-header {
+    background: linear-gradient(120deg, #1765c1, #3989ee);
+    color: white;
+    padding: 20px;
+}
+
+.sidebar-header h5 {
+    font-size: 17px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    margin: 0;
+    color: #e1edff;
+}
+
+.sidebar-lessons {
+    padding: 12px;
+    max-height: 650px;
+    overflow-y: auto;
+}
+
+.sidebar-lesson {
+    display: flex;
+    gap: 12px;
+    padding: 14px 12px;
+    margin-bottom: 7px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    transition: 0.2s;
+}
+
+.sidebar-lesson:hover {
+    background: #f5f8ff;
+    border-color: #e3ecfb;
+}
+
+.sidebar-lesson.active {
+    background: #edf4ff;
+    border-color: #bcd6ff;
+}
+
+.sidebar-number {
+    width: 33px;
+    height: 33px;
+    flex-shrink: 0;
+    background: #eaf2ff;
+    color: #1765c1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.sidebar-lesson.active .sidebar-number {
+    background: #1765c1;
+    color: white;
+}
+
+.sidebar-lesson-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.sidebar-lesson-info h6 {
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 700;
+    margin: 0 0 7px;
+    color: #25334c;
+    overflow-wrap: anywhere;
+}
+
+.current-label {
+    font-size: 10px;
+    background: #16834b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.open-lesson-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 650;
+    color: #1765c1;
+    border: 1px solid #c6dcff;
+    border-radius: 6px;
+    padding: 5px 9px;
+}
+
+.open-lesson-btn:hover {
+    background: #1765c1;
+    color: white;
+}
+
+/* Scrollbar */
+
+.sidebar-lessons::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-lessons::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* Empty State */
+
+.lesson-empty {
+    background: #f7f9fc;
+    text-align: center;
+    padding: 30px 15px;
+    color: #78869a;
+    border-radius: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 991px) {
+    .lesson-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .lesson-sidebar {
+        position: static;
+    }
+
+    .sidebar-lessons {
+        max-height: 450px;
+    }
+}
+
+@media (max-width: 576px) {
+    .lesson-page {
+        padding: 18px 10px 40px;
+    }
+
+    .lesson-heading {
+        padding: 23px 19px;
+        border-radius: 13px;
+    }
+
+    .lesson-heading h1 {
+        font-size: 23px;
+    }
+
+    .lesson-card {
+        padding: 18px;
+        border-radius: 13px;
+    }
+
+    .lesson-section-title {
+        font-size: 18px;
+    }
+
+    .youtube-play-button {
+        width: 60px;
+        height: 43px;
+        font-size: 22px;
+    }
+
+    .back-course-btn {
+        padding: 9px 12px;
+    }
+}
+</style>
+
+
+<div class="lesson-page">
+<div class="container lesson-container">
+
+    <!-- Top Navigation -->
+    <div class="lesson-topbar">
+
         <a href="{% url 'course_learning' course.slug %}"
-           class="btn btn-outline-secondary btn-sm">
-            ← Back to Course
+           class="back-course-btn">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Course
+
         </a>
 
-        <h2 class="mt-4">{{ lesson.title }}</h2>
+        <span class="lesson-course-label">
+            <i class="bi bi-book"></i>
+            {{ course.title }}
+        </span>
 
-        <p class="text-muted">{{ course.title }}</p>
     </div>
 
-    <div class="row g-4">
 
-        <!-- Main Lesson Content -->
-        <div class="col-lg-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+    <!-- Lesson Header -->
+    <div class="lesson-heading">
 
-                    <!-- Lesson Overview -->
-                    <h4>Lesson Overview</h4>
-                    <p class="text-muted">
-                        {{ lesson.description }}
-                    </p>
+        <span class="lesson-label">
+            <i class="bi bi-play-circle"></i>
+            Learning Module
+        </span>
 
-                    <hr>
+        <h1>{{ lesson.title }}</h1>
 
-                    <!-- Lesson Video -->
-                    {% if lesson.video_url %}
-                        <h5>Lesson Video</h5>
+        <p>
+            <i class="bi bi-mortarboard"></i>
+            {{ course.title }}
+        </p>
 
-                        <div class="ratio ratio-16x9 mb-4">
+    </div>
+
+
+    <!-- Main Layout -->
+    <div class="lesson-layout">
+
+        <!-- MAIN LESSON CONTENT -->
+        <main class="lesson-main">
+
+            <!-- Overview -->
+            <section class="lesson-card">
+
+                <h4 class="lesson-section-title">
+                    <i class="bi bi-info-circle"></i>
+                    Lesson Overview
+                </h4>
+
+                <p class="lesson-overview">
+                    {{ lesson.description }}
+                </p>
+
+            </section>
+
+
+            <!-- Video -->
+            {% if lesson.video_url %}
+
+                <section class="lesson-card">
+
+                    <h4 class="lesson-section-title">
+                        <i class="bi bi-play-btn"></i>
+                        Lesson Video
+                    </h4>
+
+                    <div class="lesson-video-wrapper">
+
+                        <div class="ratio ratio-16x9">
+
                             <a
                                 id="youtubeVideoLink"
                                 href="#"
@@ -47,6 +599,7 @@
                                 class="youtube-thumbnail-link"
                                 data-video-url="{{ lesson.video_url }}"
                             >
+
                                 <img
                                     id="youtubeThumbnail"
                                     src=""
@@ -54,156 +607,208 @@
                                     class="youtube-thumbnail"
                                 >
 
-                                <div class="youtube-play-button">
-                                    ▶
-                                </div>
+                                <div class="youtube-play-button"></div>
+
                             </a>
+
                         </div>
-                    {% endif %}
 
-                    <!-- Lesson Content -->
-                    <h5>Lesson Content</h5>
-
-                    <div class="mt-3">
-                        {{ lesson.content|linebreaks }}
                     </div>
 
-                    <hr>
+                    <p class="text-muted small mt-3 mb-0">
+                        <i class="bi bi-youtube text-danger"></i>
+                        Click the video to watch on YouTube.
+                    </p>
 
-                    <!-- Automatic Lesson Tags -->
-                    <div class="mt-4 mb-4">
-                        <h5 class="fw-bold">Related Topics</h5>
+                </section>
 
-                        <div class="d-flex flex-wrap gap-2">
-                            {% for tag in lesson.tags.all %}
-                                <span class="badge bg-primary px-3 py-2">
-                                    #{{ tag.name }}
-                                </span>
-                            {% empty %}
-                                <span class="text-muted">
-                                    No related topics available.
-                                </span>
-                            {% endfor %}
-                        </div>
-                    </div>
+            {% endif %}
 
-                    <hr>
 
-                    <!-- Lesson Completion -->
-                    <h5>Lesson Completion</h5>
+            <!-- Lesson Content -->
+            <section class="lesson-card">
+
+                <h4 class="lesson-section-title">
+                    <i class="bi bi-journal-text"></i>
+                    Lesson Content
+                </h4>
+
+                <div class="lesson-content">
+                    {{ lesson.content|linebreaks }}
+                </div>
+
+            </section>
+
+
+            <!-- Related Topics -->
+            <section class="lesson-card">
+
+                <h4 class="lesson-section-title">
+                    <i class="bi bi-tags"></i>
+                    Related Topics
+                </h4>
+
+                <div>
+
+                    {% for tag in lesson.tags.all %}
+
+                        <span class="lesson-tag">
+                            <i class="bi bi-check-circle"></i>
+                            {{ tag.name }}
+                        </span>
+
+                    {% empty %}
+
+                        <p class="text-muted mb-0">
+                            No related topics available.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- Lesson Completion -->
+            <section class="lesson-card">
+
+                <h4 class="lesson-section-title">
+                    <i class="bi bi-trophy"></i>
+                    Lesson Completion
+                </h4>
+
+                <div class="completion-box">
 
                     {% if is_completed %}
-                        <div class="alert alert-success">
-                            <strong>Completed!</strong>
-                            You have successfully completed this lesson.
+
+                        <div class="completed-message">
+
+                            <h6 class="fw-bold mb-1">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Lesson Completed!
+                            </h6>
+
+                            <p class="mb-0 small">
+                                You have successfully completed this lesson.
+                                Keep learning and move to the next lesson.
+                            </p>
+
                         </div>
+
                     {% else %}
+
+                        <p class="text-muted">
+                            Have you finished this lesson? Mark it as completed
+                            to track your learning progress.
+                        </p>
+
                         <form method="POST"
                               action="{% url 'mark_lesson_completed' course.slug lesson.id %}">
+
                             {% csrf_token %}
 
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" class="complete-btn">
+
                                 <i class="bi bi-check-circle"></i>
                                 Mark as Completed
+
                             </button>
+
                         </form>
+
                     {% endif %}
 
                 </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- COURSE LESSONS SIDEBAR -->
+        <aside class="lesson-sidebar">
+
+            <div class="sidebar-header">
+
+                <h5>
+                    <i class="bi bi-collection-play"></i>
+                    Course Lessons
+                </h5>
+
+                <p>
+                    Continue your learning journey
+                </p>
+
             </div>
-        </div>
 
-        <!-- Course Lessons Sidebar -->
-        <div class="col-lg-4">
-            <div class="card shadow-sm border-0">
 
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Course Lessons</h5>
-                </div>
+            <div class="sidebar-lessons">
 
-                <div class="card-body">
-                    {% for item in lessons %}
-                        <div class="border-bottom py-3">
+                {% for item in lessons %}
 
-                            <p class="mb-1 fw-bold">
-                                {{ item.order }}. {{ item.title }}
-                            </p>
+                    <div class="sidebar-lesson
+                        {% if item.id == lesson.id %}active{% endif %}">
+
+                        <div class="sidebar-number">
+                            {{ item.order|stringformat:"02d" }}
+                        </div>
+
+                        <div class="sidebar-lesson-info">
+
+                            <h6>{{ item.title }}</h6>
 
                             {% if item.id == lesson.id %}
-                                <span class="badge bg-success">
+
+                                <span class="current-label">
+                                    <i class="bi bi-play-fill"></i>
                                     Current Lesson
                                 </span>
+
                             {% endif %}
 
                             <br>
 
                             <a href="{% url 'lesson_detail' course.slug item.id %}"
-                               class="btn btn-sm btn-outline-primary mt-2">
-                                Open Lesson
+                               class="open-lesson-btn">
+
+                                {% if item.id == lesson.id %}
+                                    Open Current Lesson
+                                {% else %}
+                                    Open Lesson
+                                {% endif %}
+
+                                <i class="bi bi-arrow-right"></i>
+
                             </a>
 
                         </div>
-                    {% empty %}
-                        <p class="text-muted">
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="lesson-empty">
+                        <i class="bi bi-journal-x fs-2"></i>
+
+                        <p class="mt-2 mb-0">
                             No lessons available.
                         </p>
-                    {% endfor %}
-                </div>
+                    </div>
+
+                {% endfor %}
 
             </div>
-        </div>
+
+        </aside>
 
     </div>
+
+</div>
 </div>
 
-<!-- YouTube Thumbnail Styling -->
-<style>
-    .youtube-thumbnail-link {
-        position: absolute;
-        inset: 0;
-        display: block;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #eeeeee;
-        text-decoration: none;
-    }
 
-    .youtube-thumbnail {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: transform 0.3s ease;
-    }
-
-    .youtube-thumbnail-link:hover .youtube-thumbnail {
-        transform: scale(1.03);
-    }
-
-    .youtube-play-button {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 75px;
-        height: 52px;
-        background: #ff0000;
-        border-radius: 12px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: white;
-        font-size: 28px;
-        transition: background 0.3s ease;
-    }
-
-    .youtube-thumbnail-link:hover .youtube-play-button {
-        background: #cc0000;
-    }
-</style>
-
-<!-- YouTube Thumbnail Script -->
+<!-- YOUTUBE THUMBNAIL SCRIPT -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -217,29 +822,42 @@ document.addEventListener("DOMContentLoaded", function () {
     const videoUrl = videoLink.dataset.videoUrl;
 
     try {
+
         const url = new URL(videoUrl);
+        const hostname = url.hostname.toLowerCase();
+
         let videoId = "";
 
-        if (url.hostname === "youtu.be" ||
-            url.hostname.endsWith(".youtu.be")) {
+        if (
+            hostname === "youtu.be" ||
+            hostname.endsWith(".youtu.be")
+        ) {
 
             videoId = url.pathname.split("/")[1];
 
-        } else if (url.pathname.includes("/embed/")) {
+        } else if (
+            hostname === "youtube.com" ||
+            hostname.endsWith(".youtube.com")
+        ) {
 
-            videoId = url.pathname.split("/embed/")[1].split("/")[0];
+            if (url.pathname.includes("/embed/")) {
 
-        } else if (url.pathname.includes("/shorts/")) {
+                videoId = url.pathname.split("/embed/")[1].split("/")[0];
 
-            videoId = url.pathname.split("/shorts/")[1].split("/")[0];
+            } else if (url.pathname.includes("/shorts/")) {
 
-        } else {
+                videoId = url.pathname.split("/shorts/")[1].split("/")[0];
 
-            videoId = url.searchParams.get("v");
+            } else {
+
+                videoId = url.searchParams.get("v");
+
+            }
 
         }
 
         if (videoId) {
+
             videoId = videoId.split("?")[0].split("&")[0];
 
             thumbnail.src =
@@ -247,16 +865,31 @@ document.addEventListener("DOMContentLoaded", function () {
                 videoId +
                 "/hqdefault.jpg";
 
+            thumbnail.onerror = function () {
+
+                this.onerror = null;
+
+                this.src =
+                    "https://img.youtube.com/vi/" +
+                    videoId +
+                    "/mqdefault.jpg";
+
+            };
+
             videoLink.href =
                 "https://www.youtube.com/watch?v=" + videoId;
 
         } else {
+
             videoLink.style.display = "none";
+
         }
 
     } catch (error) {
+
         console.error("Invalid YouTube URL:", error);
         videoLink.style.display = "none";
+
     }
 
 });
