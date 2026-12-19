@@ -1,5 +1,4 @@
 
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -15,11 +14,12 @@ urlpatterns = [
 
     path('courses/', include('apps.curriculum.urls')),
 
+    path('secure-course-import/', import_courses, name='secure_course_import'),
+
     path('accounts/', include('apps.accounts.urls')),
     path('manage/', include('apps.web_admin.urls')),
     path('assessments/', include('apps.assessments.urls')),
     path('certificates/', include('apps.certificates.urls')),
-    path('secure-course-import/', import_courses, name='secure_course_import'),
 ]
 
 if settings.DEBUG:
