@@ -216,3 +216,10 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # ==================================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ==================================================
+# TEMPORARY COURSE IMPORT TOKEN
+# ==================================================
+
+COURSE_IMPORT_TOKEN = os.getenv('COURSE_IMPORT_TOKEN')
