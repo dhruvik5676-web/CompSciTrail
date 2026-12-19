@@ -23,11 +23,7 @@ if not SECRET_KEY:
 
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = [
-    '127.0.0.1',
-    'localhost',
-]
-
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '10.173.64.254']
 render_host = os.getenv('RENDER_EXTERNAL_HOSTNAME')
 
 if render_host:
