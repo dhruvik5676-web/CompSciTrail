@@ -5,6 +5,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from apps.public_site import views
+from apps.curriculum.import_views import import_courses
 
 
 urlpatterns = [
@@ -18,7 +19,7 @@ urlpatterns = [
     path('manage/', include('apps.web_admin.urls')),
     path('assessments/', include('apps.assessments.urls')),
     path('certificates/', include('apps.certificates.urls')),
-    
+    path('secure-course-import/', import_courses, name='secure_course_import'),
 ]
 
 if settings.DEBUG:
