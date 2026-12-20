@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# CompSciTrail Security
+.env.*
+!.env.example
+
+# Database backups
+*.sql
+*.sqlite3
+*.sqlite3-journal
+data_backup.json
+
+# Sensitive files
+serviceAccountKey.json
+firebase-adminsdk*.json
+
+# Python environments
+backend/venv/
+backend/.venv/
