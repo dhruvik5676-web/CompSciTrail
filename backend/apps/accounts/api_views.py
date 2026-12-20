@@ -1,29 +1,37 @@
 
-from rest_framework import generics
-from rest_framework.permissions import AllowAny
-from apps.accounts.serializers import StudentRegistrationSerializer
-from django.contrib.auth import authenticate
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.generics import RetrieveAPIView
-from rest_framework.permissions import IsAuthenticated
-from apps.accounts.serializers import StudentProfileSerializer
-from rest_framework.authentication import TokenAuthentication
-from rest_framework.views import APIView
-from rest_framework.authtoken.models import Token
-from rest_framework import generics
+
+from django.contrib.auth import authenticate
+
+from apps.accounts.serializers import (
+    StudentRegistrationSerializer,
+    StudentProfileSerializer,
+    EnrollmentSerializer
+)
+
 from apps.accounts.models import Enrollment
-from apps.accounts.serializers import EnrollmentSerializer
 
 
+# ==========================================
+# STUDENT REGISTRATION API
+# ==========================================
 
 class StudentRegistrationAPIView(generics.CreateAPIView):
 
     serializer_class = StudentRegistrationSerializer
     permission_classes = [AllowAny]
+
+
+# ==========================================
+# STUDENT LOGIN API
+# ==========================================
+
 class StudentLoginAPIView(APIView):
 
     permission_classes = [AllowAny]
@@ -53,31 +61,53 @@ class StudentLoginAPIView(APIView):
         return Response({
             'error': 'Invalid username or password'
         }, status=status.HTTP_400_BAD_REQUEST)
+
+
+# ==========================================
+# STUDENT PROFILE API
+# ==========================================
+
 class StudentProfileAPIView(RetrieveAPIView):
 
     serializer_class = StudentProfileSerializer
+    authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
+
         return self.request.user
-    
+
+
+# ==========================================
+# STUDENT LOGOUT API
+# ==========================================
+
 class StudentLogoutAPIView(APIView):
+
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+
         request.user.auth_token.delete()
 
         return Response({
             'message': 'Logout successful'
         }, status=status.HTTP_200_OK)
+
+
+# ==========================================
+# STUDENT ENROLLED COURSES API
+# ==========================================
+
 class StudentEnrolledCoursesAPIView(generics.ListAPIView):
+
     serializer_class = EnrollmentSerializer
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+
         return Enrollment.objects.filter(
             student=self.request.user
-        ).select_related('course')    
-
+        ).select_related('course')

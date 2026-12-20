@@ -1,0 +1,10 @@
+$kind: http-request
+name: http://127.0.0.1:8000/accounts/api/profile/
+description: |-
+  Generated from cURL: curl --location 'http://127.0.0.1:8000/accounts/api/profile/' \
+  --header 'Authorization: Token YOUR_SECRET_TOKEN'
+url: http://127.0.0.1:8000/accounts/api/my-courses/
+method: GET
+headers:
+  Authorization: Token 24c2498e336af28f7a663a998b495f05626c0a7b
+order: 1000
