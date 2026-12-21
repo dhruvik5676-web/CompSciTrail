@@ -1,5 +1,4 @@
 
-
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
 
@@ -30,44 +29,54 @@
                 </li>
 
                 {% if request.user.is_authenticated %}
+
+                <!-- My Wishlist -->
                 <li class="nav-item">
-                   <a class="nav-link" href="{% url 'profile' %}">
-                       My Profile
+                    <a class="nav-link" href="{% url 'wishlist' %}">
+                        ❤️ My Wishlist
                     </a>
                 </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="{% url 'dashboard' %}">
-                            Dashboard
-                        </a>
-                    </li>
+                <!-- My Profile -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'profile' %}">
+                        My Profile
+                    </a>
+                </li>
 
-                    <li class="nav-item">
-                        <form method="POST"
-                              action="{% url 'logout' %}">
-                            {% csrf_token %}
-                            <button type="submit"
-                                    class="btn btn-danger ms-lg-2">
-                                Logout
-                            </button>
-                        </form>
-                    </li>
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'dashboard' %}">
+                        Dashboard
+                    </a>
+                </li>
+
+                <!-- Logout -->
+                <li class="nav-item">
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-danger ms-lg-2">
+                            Logout
+                        </button>
+                    </form>
+                </li>
 
                 {% else %}
 
-                    <li class="nav-item">
-                      <a class="btn btn-primary ms-lg-2 px-4"
-                         href="{% url 'login' %}">
+                <li class="nav-item">
+                    <a class="btn btn-primary ms-lg-2 px-4"
+                       href="{% url 'login' %}">
                         Login
-                      </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary ms-lg-2"
-                           href="{% url 'register' %}">
-                            Register
-                        </a>
-                    </li>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="btn btn-primary ms-lg-2"
+                       href="{% url 'register' %}">
+                        Register
+                    </a>
+                </li>
 
                 {% endif %}
 
